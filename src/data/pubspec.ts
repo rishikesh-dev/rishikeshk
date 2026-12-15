@@ -5,7 +5,7 @@ const snapshotPath = 'src/data/pubspec.yaml';
 
 export function readCaretVersions(source: string | undefined, names: readonly string[]): Map<string, CaretVersion> {
   if (source === undefined) {
-    throw new Error(`${snapshotPath}: missing Journeo pubspec snapshot. Add the original file with its dependencies block.`);
+    throw new Error(`${snapshotPath}: missing pubspec snapshot. Add the original file with its dependencies block.`);
   }
 
   const versions = new Map<string, CaretVersion>();

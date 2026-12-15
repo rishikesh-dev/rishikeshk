@@ -1,36 +1,35 @@
 ---
-import { labels, pubspecPackages, site } from '../data/site';
+import { labels, skillsUI } from '../data/site';
+import type { Content } from '../lib/content-schema';
 import StackPanel from './StackPanel.astro';
 import TypingText from './TypingText.astro';
 
-const { skills } = site;
-const snapshots = import.meta.glob<string>('../data/pubspec.yaml', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const dependencies = pubspecPackages(snapshots['../data/pubspec.yaml']);
+interface Props {
+  copy: Content['profile']['skillsCopy'];
+  dependencies: (Content['skills'][number] & { version: string })[];
+}
+const { copy, dependencies } = Astro.props;
 ---
 <StackPanel id="skills">
   <div class="skills-layout" data-skills-layout>
     <div class="skills-copy">
       <p class="skills-label">{labels.skills}</p>
-      <h2 tabindex="-1">{skills.headline}</h2>
-      <p class="skills-description">{skills.description}</p>
+      <h2 tabindex="-1">{copy.headline}</h2>
+      <p class="skills-description">{copy.description}</p>
     </div>
 
     <div class="editor-area" data-editor-area>
       <div class="editor-entry" data-editor-entry>
-        <div class="editor" data-editor role="region" aria-label={skills.filename}>
+        <div class="editor" data-editor role="region" aria-label={skillsUI.filename}>
           <div class="editor-header">
             <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="editor-tab">{skills.filename}</span>
+            <span class="editor-tab">{skillsUI.filename}</span>
           </div>
 
           <div class="editor-source">
             <div class="source-lines">
               <code class="source-line" data-editor-line>
-                <span class="syntax-key"><TypingText text={skills.dependencyKey} /></span><span data-line-tail>:</span>
+                <span class="syntax-key"><TypingText text={skillsUI.dependencyKey} /></span><span data-line-tail>:</span>
               </code>
               {dependencies.map(({ name, version, comment, tooltip }) => (
                 <code class="source-line package-line" data-editor-line tabindex="0" title={tooltip}>
@@ -42,8 +41,8 @@ const dependencies = pubspecPackages(snapshots['../data/pubspec.yaml']);
           </div>
 
           <div class="editor-terminal">
-            <code class="source-line command" data-editor-command><TypingText text={skills.command} /></code>
-            <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> {skills.result}</p>
+            <code class="source-line command" data-editor-command><TypingText text={skillsUI.command} /></code>
+            <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> {skillsUI.result}</p>
           </div>
         </div>
       </div>

@@ -1,5 +1,8 @@
 ---
-import { labels, site } from '../data/site';
+import content from 'virtual:portfolio-content';
+import { labels } from '../data/site';
+import { readCaretVersions } from '../data/pubspec';
+import { projectsView } from '../lib/projects';
 import HeroScene from '../components/HeroScene.astro';
 import HeroOverlap from '../components/HeroOverlap.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -11,34 +14,45 @@ import AboutPanel from '../components/AboutPanel.astro';
 import ContactPanel from '../components/ContactPanel.astro';
 import '../styles/global.css';
 
+const { profile, skills } = content;
+const hero = profile.headlines.hero;
+const view = await projectsView(content);
+const snapshots = import.meta.glob<string>('../data/pubspec.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const versions = readCaretVersions(snapshots['../data/pubspec.yaml'], skills.map(({ name }) => name));
+const dependencies = skills.map((pkg) => ({ ...pkg, version: versions.get(pkg.name)! }));
+
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <PageMeta path="/" title={site.meta.title} />
+    <PageMeta path="/" title={profile.meta.title} meta={profile.meta} />
   </head>
   <body>
     <PageMotion />
     <ScrollSetup />
-    <SiteHeader />
+    <SiteHeader name={profile.name} />
     <main>
-      <HeroOverlap>
+      <HeroOverlap view={view}>
         <section class="hero shell" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <p class="availability">{site.availability}</p>
-            <h1 id="hero-title">{site.hero.headline} <em>{site.hero.emphasis}</em></h1>
-            <p class="hero-description">{site.hero.description}</p>
+            <p class="availability">{profile.availabilityText}</p>
+            <h1 id="hero-title">{hero.text} <em>{hero.accent}</em></h1>
+            <p class="hero-description">{hero.description}</p>
             <div class="hero-actions">
               <a class="button button-primary" href="#projects">{labels.viewProjects}</a>
-              <a class="button" href={site.links.resume} download>{labels.resume}</a>
+              <a class="button" href={profile.links.resume} download>{labels.resume}</a>
             </div>
           </div>
           <HeroScene />
         </section>
         <Fragment slot="following">
-          <AboutPanel />
-          <SkillsPanel />
-          <ContactPanel />
+          <AboutPanel profile={profile} />
+          <SkillsPanel copy={profile.skillsCopy} dependencies={dependencies} />
+          <ContactPanel profile={profile} />
         </Fragment>
       </HeroOverlap>
     </main>

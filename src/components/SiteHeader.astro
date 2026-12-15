@@ -1,8 +1,11 @@
 ---
-import { sections, site } from '../data/site';
+import { sections } from '../data/site';
+
+interface Props { name: string }
+const { name } = Astro.props;
 ---
 <header class="site-header shell" id="top">
-  <a class="wordmark" href="#top">{site.name.toUpperCase()}</a>
+  <a class="wordmark" href="#top">{name.toUpperCase()}</a>
   <button class="menu-toggle" type="button" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
 </header>
 

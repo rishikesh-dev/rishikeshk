@@ -1,20 +1,25 @@
 ---
-import { labels, site } from '../data/site';
+import { labels } from '../data/site';
+import type { Content } from '../lib/content-schema';
 import StackPanel from './StackPanel.astro';
 
-const { receipt } = site.about;
+interface Props { profile: Content['profile'] }
+const { profile } = Astro.props;
+
+const { receipt, receiptLines } = profile;
+const headline = profile.headlines.about;
 ---
 <StackPanel id="about">
   <div class="about-layout" data-about-layout>
     <div class="about-copy">
       <p class="about-label">{labels.about}</p>
       <h2 tabindex="-1">
-        <span class="headline-mask"><span>{site.about.headline[0]}</span></span>
-        <span class="headline-mask"><span>{site.about.headline[1]}</span></span>
+        <span class="headline-mask"><span>{headline.text}</span></span>
+        <span class="headline-mask"><span>{headline.accent}</span></span>
       </h2>
-      <p class="about-description">{site.about.description}</p>
+      <p class="about-description">{headline.description}</p>
       <div class="about-action">
-        <a class="button button-primary" href={site.links.resume} download>{labels.resume}</a>
+        <a class="button button-primary" href={profile.links.resume} download>{labels.resume}</a>
       </div>
     </div>
 
@@ -25,7 +30,7 @@ const { receipt } = site.about;
           <p class="receipt-name" data-print-line style="--line:0">{receipt.name}</p>
           <p class="receipt-location" data-print-line style="--line:1">{receipt.location}</p>
           <ul class="receipt-items">
-            {receipt.lines.map((line, index) => <li data-print-line style={`--line:${index + 2}`}>{line}</li>)}
+            {receiptLines.map((line, index) => <li data-print-line style={`--line:${index + 2}`}>{line}</li>)}
           </ul>
           <p class="receipt-total" data-print-line style="--line:6">{receipt.total}</p>
           <span class="receipt-stamp">{receipt.stamp}</span>

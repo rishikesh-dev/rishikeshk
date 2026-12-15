@@ -1,33 +1,10 @@
 ---
-import { caseStudyProjects, labels, site } from '../data/site';
-import { loadPortfolioRepositories, updatedLabel } from '../lib/github';
+import { labels } from '../data/site';
+import type { ProjectsView } from '../lib/projects';
 import ProjectCaseStudy from './ProjectCaseStudy.astro';
 
-const featured = caseStudyProjects.slice(0, 3);
-const repoName = (project: (typeof site.projects)[number]) =>
-  (project.githubUrl?.split('/').at(-1) ?? project.slug).toLowerCase();
-const excluded = new Set([
-  ...featured.map(repoName),
-  ...site.projects.filter(({ status }) => status === 'soon').map(repoName),
-]);
-const owner = new URL(site.links.github).pathname.replace(/^\/|\/$/g, '');
-const now = Date.now();
-const repositories = await loadPortfolioRepositories(owner);
-const projects = repositories.filter(({ name }) => !excluded.has(name.toLowerCase())).map((repo) => {
-  const curated = site.projects.find((project) => repoName(project) === repo.name.toLowerCase());
-  const dart = repo.language?.toLowerCase() === 'dart';
-  const flutter = dart || repo.topics.some((topic) => topic.toLowerCase() === 'flutter');
-  return {
-    ...repo,
-    dart,
-    flutter,
-    title: curated?.title ?? repo.name,
-    description: curated?.description ?? repo.description,
-    updated: updatedLabel(repo.pushedAt, now),
-  };
-});
-const allRepos = new URL(site.links.github);
-allRepos.searchParams.set('tab', 'repositories');
+interface Props { view: ProjectsView }
+const { featured, projects, allRepos } = Astro.props.view;
 ---
 <section id="projects" class="projects shell" aria-labelledby="projects-title">
   <div class="projects-header">
@@ -69,7 +46,7 @@ allRepos.searchParams.set('tab', 'repositories');
       ))}
       <li class="project-tile" style={`--entry-order: ${Math.min(projects.length, 6)}`}>
         <div class="card-content see-all">
-          <a class="card-target" href={allRepos.href} target="_blank" rel="noopener noreferrer">See all on GitHub →</a>
+          <a class="card-target" href={allRepos} target="_blank" rel="noopener noreferrer">See all on GitHub →</a>
         </div>
       </li>
     </ul>

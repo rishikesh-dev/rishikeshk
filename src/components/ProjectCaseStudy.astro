@@ -1,18 +1,19 @@
 ---
-import { labels, type Project } from '../data/site';
+import { labels } from '../data/site';
+import type { Content } from '../lib/content-schema';
 
 interface Props {
-  project: Project;
+  project: Content['projects'][number];
   order: number;
 }
 
 const { project, order } = Astro.props;
-const study = project.caseStudy;
+const study = project.caseStudy ?? { label: 'Featured app', headline: project.tagline, proof: [] };
 const screenshots = project.screenshots ?? [];
 const titleId = `case-study-${project.slug}`;
 ---
 {study && (
-  <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${project.accent ?? 'var(--surface)'}; --case-order:${order}`}>
+  <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${project.accentColor}; --case-order:${order}`}>
     <div class="case-body">
       <div class="case-copy" data-reveal style="--reveal-order:calc(var(--case-order) + 1)">
         <p class="eyebrow mono">{study.label}</p>

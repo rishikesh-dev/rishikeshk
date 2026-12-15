@@ -1,5 +1,9 @@
 ---
+import type { ProjectsView } from '../lib/projects';
 import ProjectsSection from './ProjectsSection.astro';
+
+interface Props { view: ProjectsView }
+const { view } = Astro.props;
 ---
 <div class="hero-overlap" data-hero-overlap>
   <div data-snap-point="hero" aria-hidden="true"></div>
@@ -16,7 +20,7 @@ import ProjectsSection from './ProjectsSection.astro';
       <span class="stack-cap" data-stack-cap></span>
       <span class="stack-fill" data-stack-fill></span>
     </div>
-    <ProjectsSection />
+    <ProjectsSection view={view} />
   </div>
   <slot name="following" />
 </div>

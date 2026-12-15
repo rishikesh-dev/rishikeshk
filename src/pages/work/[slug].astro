@@ -1,10 +1,12 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { caseStudyProjects, labels } from '../../data/site';
+import content from 'virtual:portfolio-content';
+import { labels } from '../../data/site';
+import { featuredProjects } from '../../lib/projects';
 import PageMeta from '../../components/PageMeta.astro';
 import '../../styles/global.css';
 
-export const getStaticPaths = (() => caseStudyProjects.map((project) => ({
+export const getStaticPaths = (() => featuredProjects(content.projects).map((project) => ({
   params: { slug: project.slug },
   props: { project },
 }))) satisfies GetStaticPaths;
@@ -16,7 +18,7 @@ const title = `${project.title} · ${labels.caseStudy}`;
 <!doctype html>
 <html lang="en">
   <head>
-    <PageMeta path={path} title={title} description={project.description} noindex />
+    <PageMeta path={path} title={title} meta={content.profile.meta} description={project.description} noindex />
   </head>
   <body>
     <main class="work shell">
