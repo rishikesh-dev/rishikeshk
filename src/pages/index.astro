@@ -1,7 +1,9 @@
 ---
-import { site } from '../data/site';
+import { sections, site } from '../data/site';
+import HeroScene from '../components/HeroScene.astro';
 import '../styles/global.css';
 
+const liveProjects = site.projects.filter(({ status }) => status === 'live');
 const title = `${site.name} · ${site.role}`;
 const canonical = new URL('/', Astro.site);
 const socialImage = new URL(site.meta.socialImagePath, canonical);
@@ -13,7 +15,7 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={site.meta.description} />
-    <meta name="theme-color" content="#121214" />
+    <meta name="theme-color" content="#0B0B0F" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -29,11 +31,50 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
     <meta name="twitter:image" content={socialImage} />
   </head>
   <body>
+    <header class="site-header shell" id="top">
+      <a class="wordmark" href="#top">{site.name.toUpperCase()}</a>
+      <nav aria-label="Main">
+        {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+      </nav>
+    </header>
     <main>
-      <p class="role">{site.role} · {site.location}</p>
-      <h1>{site.name}</h1>
-      <p>{site.availability}</p>
-      <a href={site.resumePath} download>Download resume</a>
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="availability">{site.availability}</p>
+          <h1 id="hero-title">{site.hero.headline} <em>{site.hero.emphasis}</em></h1>
+          <p class="hero-description">{site.hero.description}</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects">View projects</a>
+            <a class="button" href={site.resumePath} download>Download resume</a>
+          </div>
+        </div>
+        <HeroScene />
+      </section>
+
+      <div class="section-links shell">
+        <section id="projects">
+          <h2>Projects</h2>
+          {liveProjects.map((project) => (
+            <article>
+              <h3>{project.title}</h3>
+              <p>{project.description}</p>
+              {project.playStoreUrl && <a href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">Play Store</a>}
+            </article>
+          ))}
+        </section>
+        <section id="about">
+          <h2>About</h2>
+          <p>{site.selfTaught && 'Self-taught '}{site.role} from {site.location}.</p>
+        </section>
+        <section id="skills">
+          <h2>Skills</h2>
+          <p>{site.stack.join(' · ')}</p>
+        </section>
+        <section id="contact">
+          <h2>Contact</h2>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </section>
+      </div>
     </main>
   </body>
 </html>

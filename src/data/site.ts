@@ -19,6 +19,7 @@ type Site = {
   links: { github: string; linkedIn?: string };
   resumePath: string;
   availability: string;
+  hero: { headline: string; emphasis: string; description: string };
   stack: readonly string[];
   packages: readonly string[];
   projects: readonly Project[];
@@ -36,6 +37,11 @@ export const site: Site = {
   links: { github: 'https://github.com/rishikesh-dev' },
   resumePath: '/resume.pdf',
   availability: 'Open to remote Flutter roles',
+  hero: {
+    headline: 'Flutter apps with',
+    emphasis: 'purpose.',
+    description: 'I build high-quality, cross-platform apps with Flutter that solve real problems.',
+  },
   stack: ['BLoC', 'Clean Architecture', 'Hive', 'Firebase', 'RevenueCat', 'fl_chart', 'GoRouter'],
   packages: ['revenuecat_bloc'],
   projects: [
@@ -60,3 +66,10 @@ export const site: Site = {
     socialImagePath: '/og.png',
   },
 };
+
+export const sections = [
+  { id: 'projects', label: 'Projects', x: -1.35, z: -1.35 },
+  { id: 'about', label: 'About', x: 1.35, z: -1.35 },
+  { id: 'skills', label: 'Skills', x: -1.35, z: 1.35 },
+  { id: 'contact', label: 'Contact', x: 1.35, z: 1.35 },
+] as const;
