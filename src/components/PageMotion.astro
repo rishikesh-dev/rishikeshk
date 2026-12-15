@@ -1,0 +1,111 @@
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<style is:global>
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(var(--page-progress, 0));
+    transform-origin: left center;
+    pointer-events: none;
+  }
+
+  .reveal-line { display: block; overflow: clip; }
+  .reveal-line > span { display: block; }
+  .reveal-link { display: inline-block; margin-block-start: 0.5rem; }
+
+  [data-reveal][data-revealed]:not(.reveal-heading) {
+    animation: section-rise 700ms cubic-bezier(.2, .9, .3, 1.05) calc(80ms * var(--reveal-order, 0)) backwards;
+  }
+
+  .reveal-heading[data-revealed] .reveal-line > span {
+    animation: heading-rise 700ms cubic-bezier(.2, .9, .3, 1.05) calc(80ms * var(--reveal-order, 0)) backwards;
+  }
+
+  [data-phone-reveal][data-revealed] {
+    animation: phone-settle 700ms cubic-bezier(.2, .9, .3, 1.05) calc(80ms * var(--reveal-order, 0)) backwards;
+  }
+
+  @keyframes section-rise {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heading-rise {
+    from { opacity: 0; transform: translateY(105%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes phone-settle {
+    from { transform: translateY(60px) rotateX(6deg); }
+    to { transform: translateY(0) rotateX(0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal-pending]:not(.reveal-heading, :focus-within),
+    .reveal-heading[data-reveal-pending]:not(:focus-within) .reveal-line > span {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-progress { display: none; }
+
+    [data-reveal][data-revealed]:not(.reveal-heading),
+    .reveal-heading[data-revealed] .reveal-line > span,
+    [data-phone-reveal][data-revealed] .phone-screen {
+      animation: section-fade 140ms ease-out;
+    }
+
+    [data-phone-reveal][data-revealed] { animation: none; }
+
+    @keyframes section-fade {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+  }
+</style>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.removeAttribute('data-reveal-pending');
+      target.setAttribute('data-revealed', '');
+      observer.unobserve(target);
+    }
+  }, { threshold: 0.05 });
+
+  for (const item of document.querySelectorAll('[data-reveal], [data-phone-reveal]')) {
+    if (item.hasAttribute('data-reveal')) item.setAttribute('data-reveal-pending', '');
+    observer.observe(item);
+  }
+
+  const bar = document.querySelector<HTMLElement>('.scroll-progress');
+
+  if (bar) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame: number | undefined;
+
+    const update = () => {
+      frame = undefined;
+      if (reduced.matches) return;
+      const maximum = document.documentElement.scrollHeight - innerHeight;
+      const progress = maximum > 0 ? Math.min(1, Math.max(0, scrollY / maximum)) : 0;
+      bar.style.setProperty('--page-progress', String(progress));
+    };
+
+    const schedule = () => {
+      if (!reduced.matches && frame === undefined) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    reduced.addEventListener('change', schedule);
+    const sizeObserver = new ResizeObserver(schedule);
+    sizeObserver.observe(document.body);
+    update();
+  }
+</script>

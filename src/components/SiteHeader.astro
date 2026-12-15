@@ -1,0 +1,143 @@
+---
+import { sections, site } from '../data/site';
+---
+<header class="site-header shell" id="top">
+  <a class="wordmark" href="#top">{site.name.toUpperCase()}</a>
+  <button class="menu-toggle" type="button" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
+</header>
+
+<dialog id="mobile-menu" aria-label="Menu">
+  <div class="menu-inner shell">
+    <button class="menu-close" type="button" autofocus>Close</button>
+    <nav aria-label="Main">
+      <ul>
+        {sections.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.2rem;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+  }
+
+  button {
+    min-block-size: 44px;
+    padding-inline: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.55rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .menu-toggle { display: none; }
+
+  dialog {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--text);
+    background: var(--background);
+    overscroll-behavior: contain;
+  }
+
+  .menu-inner {
+    min-block-size: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    padding-block: 0.65rem 2rem;
+  }
+
+  .menu-close { justify-self: end; }
+  ul { display: grid; gap: 0.3rem; list-style: none; margin: 0; padding: 0; }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-block-size: 56px;
+    padding-block: 0.55rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(1.8rem, 8vw, 3.5rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    text-decoration: none;
+  }
+
+  nav a:hover { color: var(--accent); }
+
+  @media (width < 768px) {
+    .site-header { padding-block: 0.65rem; }
+    .menu-toggle[data-ready] { display: inline-block; }
+  }
+</style>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const dialog = document.querySelector<HTMLDialogElement>('#mobile-menu');
+  const close = dialog?.querySelector<HTMLButtonElement>('.menu-close');
+
+  if (trigger && dialog && close) {
+    const mobile = matchMedia('(width < 768px)');
+    let destination: HTMLElement | null = null;
+
+    trigger.dataset.ready = '';
+    trigger.addEventListener('click', () => {
+      dialog.showModal();
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+
+    close.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('close', () => {
+      trigger.setAttribute('aria-expanded', 'false');
+      if (destination) {
+        const section = destination;
+        destination = null;
+        if (location.hash !== `#${section.id}`) history.pushState(null, '', `#${section.id}`);
+        section.querySelector('h2')?.focus({ preventScroll: true });
+        section.scrollIntoView();
+      } else if (mobile.matches) {
+        trigger.focus({ preventScroll: true });
+      }
+    });
+
+    for (const link of dialog.querySelectorAll<HTMLAnchorElement>('nav a')) {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const section = document.getElementById(link.hash.slice(1));
+        if (!section) return;
+
+        event.preventDefault();
+        destination = section;
+        dialog.close();
+      });
+    }
+
+    mobile.addEventListener('change', ({ matches }) => {
+      if (!matches && dialog.open) dialog.close();
+    });
+  }
+</script>

@@ -3,16 +3,17 @@ import type { Project } from '../data/site';
 
 interface Props {
   project: Project;
+  order: number;
 }
 
-const { project } = Astro.props;
+const { project, order } = Astro.props;
 const study = project.caseStudy;
 const titleId = `case-study-${project.slug}`;
 ---
 {study && (
-  <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${study.tint}`}>
+  <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${study.tint}; --case-order:${order}`}>
     <div class="case-body">
-      <div class="case-copy" data-case-copy>
+      <div class="case-copy" data-reveal style="--reveal-order:calc(var(--case-order) + 1)">
         <p class="eyebrow mono">{study.label}</p>
         <h3 id={titleId}><a class="case-link" href={`/work/${project.slug}`}>{study.headline}</a></h3>
         <p class="description">{project.description}</p>
@@ -22,7 +23,7 @@ const titleId = `case-study-${project.slug}`;
       </div>
 
       {study.screenshots.length > 0 && (
-        <div class:list={['phone-stage', { 'phone-stage--single': study.screenshots.length === 1 }]}>
+        <div class:list={['phone-stage', { 'phone-stage--single': study.screenshots.length === 1 }]} data-phone-reveal style="--reveal-order:calc(var(--case-order) + 2)">
           <div class="phone-shadow" aria-hidden="true"></div>
           <div class="phone-lift">
             {study.screenshots.map(({ src, alt, backgroundSize = 'cover', backgroundPosition = 'center' }, index) => (
@@ -42,7 +43,7 @@ const titleId = `case-study-${project.slug}`;
     </div>
 
     {(project.downloads || study.proof.length > 0) && (
-      <div class="proof-bar">
+      <div class="proof-bar" data-reveal style="--reveal-order:calc(var(--case-order) + 3)">
         <ul class="proof-points mono">
           {project.downloads && <li>{project.downloads}</li>}
           {study.proof.map((point) => <li>{point}</li>)}
@@ -177,7 +178,8 @@ const titleId = `case-study-${project.slug}`;
     width: 82%;
     height: 0.25rem;
     border-radius: 50%;
-    box-shadow: 0 0.45rem 1.4rem 0.42rem #0009;
+    box-shadow: 0 0.45rem 1.6rem 0.46rem #000b;
+    opacity: 0.65;
     transform: rotateX(55deg) translateZ(-8px);
     pointer-events: none;
   }
@@ -206,24 +208,15 @@ const titleId = `case-study-${project.slug}`;
 
   .proof-points li { white-space: nowrap; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .case-copy[data-revealed] { animation: reveal-copy 320ms ease-out both; }
-
-    @keyframes reveal-copy {
-      from { opacity: 0.5; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  }
-
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .phone-lift { transition: transform 300ms var(--lift-ease); }
     .phone-shadow {
-      transition: transform 300ms var(--lift-ease), box-shadow 300ms var(--lift-ease);
+      transition: transform 300ms var(--lift-ease), opacity 300ms var(--lift-ease);
     }
 
     .case-study:hover .phone-lift { transform: translate3d(0, -16px, 16px); }
     .case-study:hover .phone-shadow {
-      box-shadow: 0 0.55rem 1.9rem 0.5rem #000a;
+      opacity: 1;
       transform: rotateX(55deg) translateZ(-8px) scale(1.1);
     }
   }
@@ -236,17 +229,3 @@ const titleId = `case-study-${project.slug}`;
     .proof-bar { border-radius: 1.4rem; padding: 0.75rem; }
   }
 </style>
-
-<script>
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        (entry.target as HTMLElement).dataset.revealed = '';
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: 0.08 });
-
-    for (const copy of document.querySelectorAll('[data-case-copy]')) observer.observe(copy);
-  }
-</script>

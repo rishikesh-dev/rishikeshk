@@ -21,23 +21,25 @@ const count = String(featured.length).padStart(2, '0');
 ---
 <section id="projects" class="projects shell" aria-labelledby="projects-title">
   <div class="projects-header">
-    <h2 id="projects-title">Projects</h2>
+    <h2 id="projects-title" class="reveal-heading" data-reveal tabindex="-1">
+      <span class="reveal-line"><span>Projects</span></span>
+    </h2>
     {featured.length > 0 && (
-      <p class="project-count mono" aria-label={`Project 1 of ${featured.length}`}>
+      <p class="project-count mono" data-reveal style="--reveal-order:1" aria-label={`Project 1 of ${featured.length}`}>
         <span data-project-index>01</span><span aria-hidden="true"> / </span><span>{count}</span>
       </p>
     )}
   </div>
   <div class="case-studies">
-    {featured.map((project) => <ProjectCaseStudy project={project} />)}
+    {featured.map((project, index) => <ProjectCaseStudy project={project} order={index} />)}
   </div>
 
   {more.length > 0 && (
     <div class="more-projects">
-      <h3>More projects</h3>
+      <h3 class="reveal-heading" data-reveal><span class="reveal-line"><span>More projects</span></span></h3>
       <ul>
-        {more.map((project) => (
-          <li>
+        {more.map((project, index) => (
+          <li data-reveal style={`--reveal-order:${index + 1}`}>
             <a class="project-row" href={project.href} target={project.external ? '_blank' : undefined} rel={project.external ? 'noopener noreferrer' : undefined}>
               <span class="project-name">{project.title}</span>
               <span class="project-description">{project.description}</span>

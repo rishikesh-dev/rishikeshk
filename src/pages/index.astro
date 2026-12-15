@@ -1,8 +1,9 @@
 ---
-import { sections, site } from '../data/site';
+import { site } from '../data/site';
 import HeroScene from '../components/HeroScene.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
-import NavClock from '../components/NavClock.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import PageMotion from '../components/PageMotion.astro';
 import ToolStrip from '../components/ToolStrip.astro';
 import '../styles/global.css';
 
@@ -33,13 +34,8 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
     <meta name="twitter:image" content={socialImage} />
   </head>
   <body>
-    <header class="site-header shell" id="top">
-      <a class="wordmark" href="#top">{site.name.toUpperCase()}</a>
-      <nav aria-label="Main">
-        {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
-        <NavClock />
-      </nav>
-    </header>
+    <PageMotion />
+    <SiteHeader />
     <main>
       <section class="hero shell" aria-labelledby="hero-title">
         <div class="hero-copy">
@@ -59,16 +55,16 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
 
       <div class="section-links shell">
         <section id="about">
-          <h2>About</h2>
-          <p>{site.selfTaught && 'Self-taught '}{site.role} from {site.location}.</p>
+          <h2 class="reveal-heading" data-reveal tabindex="-1"><span class="reveal-line"><span>About</span></span></h2>
+          <p data-reveal style="--reveal-order:1">{site.selfTaught && 'Self-taught '}{site.role} from {site.location}.</p>
         </section>
         <section id="skills">
-          <h2>Skills</h2>
-          <p>{site.stack.join(' · ')}</p>
+          <h2 class="reveal-heading" data-reveal tabindex="-1"><span class="reveal-line"><span>Skills</span></span></h2>
+          <p data-reveal style="--reveal-order:1">{site.stack.join(' · ')}</p>
         </section>
         <section id="contact">
-          <h2>Contact</h2>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <h2 class="reveal-heading" data-reveal tabindex="-1"><span class="reveal-line"><span>Contact</span></span></h2>
+          <a class="reveal-link" data-reveal style="--reveal-order:1" href={`mailto:${site.email}`}>{site.email}</a>
         </section>
       </div>
     </main>
