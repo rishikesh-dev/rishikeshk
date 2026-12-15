@@ -2,6 +2,7 @@
 import { labels, site } from '../data/site';
 import StackPanel from './StackPanel.astro';
 
+const emailHref = `mailto:${site.email}?subject=${encodeURIComponent(site.contact.emailSubject)}`;
 const links = [
   { label: labels.github, href: site.links.github },
   { label: labels.linkedin, href: site.links.linkedin },
@@ -45,8 +46,9 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
               </button>
               <div class="copy-feedback" role="status" aria-live="polite">
                 <span data-copied hidden>Copied</span>
-                <span data-copy-error hidden>Select and copy</span>
+                <span data-copy-error hidden>Email selected. Copy it manually.</span>
               </div>
+              <a class="send-email" href={emailHref}>{labels.sendEmail}</a>
             </div>
 
             <div class="ticket-stub" data-ticket-stub>
@@ -184,6 +186,7 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
     letter-spacing: -0.055em;
     text-align: left;
     overflow-wrap: anywhere;
+    user-select: text;
     cursor: pointer;
   }
 
@@ -212,7 +215,7 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
 
   ul { display: grid; margin: 0; padding: 0; list-style: none; }
 
-  .ticket-stub a {
+  .ticket-stub a, .send-email {
     display: flex;
     align-items: center;
     min-block-size: 44px;
@@ -221,7 +224,9 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
     text-underline-offset: 0.16em;
   }
 
-  .ticket-stub a:hover { color: var(--ticket-focus); }
+  .send-email { width: fit-content; }
+
+  .ticket-stub a:hover, .send-email:hover { color: var(--ticket-focus); }
 
   .barcode {
     display: block;

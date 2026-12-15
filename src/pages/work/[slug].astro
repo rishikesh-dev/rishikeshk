@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { caseStudyProjects, labels } from '../../data/site';
+import PageMeta from '../../components/PageMeta.astro';
 import '../../styles/global.css';
 
 export const getStaticPaths = (() => caseStudyProjects.map((project) => ({
@@ -9,23 +10,19 @@ export const getStaticPaths = (() => caseStudyProjects.map((project) => ({
 }))) satisfies GetStaticPaths;
 
 const { project } = Astro.props;
-const canonical = new URL(`/work/${project.slug}`, Astro.site);
+const path = `/work/${project.slug}`;
+const title = `${project.title} · ${labels.caseStudy}`;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{project.title} · {labels.caseStudy}</title>
-    <meta name="description" content={project.description} />
-    <meta name="robots" content="noindex" />
-    <link rel="canonical" href={canonical} />
+    <PageMeta path={path} title={title} description={project.description} noindex />
   </head>
   <body>
     <main class="work shell">
       <a class="back" href="/#projects">{labels.backToProjects}</a>
       <h1>{project.title}</h1>
-      <p class="summary">{project.description}</p>
+      {project.description && <p class="summary">{project.description}</p>}
     </main>
   </body>
 </html>

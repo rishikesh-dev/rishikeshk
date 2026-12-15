@@ -43,6 +43,7 @@ export const labels = {
   contact: 'Contact',
   moreProjects: 'More projects',
   caseStudy: 'Case study',
+  sendEmail: 'Send email',
   backToProjects: 'Back to projects',
   viewProjects: 'View projects',
   resume: 'Download resume',
@@ -64,7 +65,12 @@ const packages: readonly Package[] = [
 type Links = { github: string; linkedin?: string; playStore: string; resume: string };
 type BoardingField = { label: string; value: string; status?: boolean };
 
-const links: Links = { github, playStore, resume: '/resume.pdf' };
+const links: Links = {
+  github,
+  linkedin: 'https://in.linkedin.com/in/rishikesh-k-richi',
+  playStore,
+  resume: '/resume.pdf',
+};
 const boardingFields: readonly BoardingField[] = [
   { label: 'FROM', value: location },
   { label: 'TO', value: 'Your team' },
@@ -119,6 +125,7 @@ export const site = {
     packages,
   },
   contact: {
+    emailSubject: 'Flutter portfolio inquiry',
     headline: ["Let's build", 'something.'],
     description: `${availability}. I reply fast.`,
     fields: boardingFields,

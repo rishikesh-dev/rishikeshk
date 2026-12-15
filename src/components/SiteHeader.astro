@@ -100,6 +100,7 @@ import { sections, site } from '../data/site';
   const close = dialog?.querySelector<HTMLButtonElement>('.menu-close');
 
   if (trigger && dialog && close) {
+    const menuLinks = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('nav a'));
     const mobile = matchMedia('(width < 768px)');
     let destination: HTMLElement | null = null;
 
@@ -125,7 +126,20 @@ import { sections, site } from '../data/site';
       }
     });
 
-    for (const link of dialog.querySelectorAll<HTMLAnchorElement>('nav a')) {
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const last = menuLinks.at(-1) ?? close;
+      const focused = document.activeElement;
+      if (event.shiftKey && focused === close) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && focused === last) {
+        event.preventDefault();
+        close.focus();
+      }
+    });
+
+    for (const link of menuLinks) {
       link.addEventListener('click', (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const section = document.getElementById(link.hash.slice(1));
