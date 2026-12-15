@@ -8,6 +8,7 @@ import ScrollSetup from '../components/ScrollSetup.astro';
 import ToolStrip from '../components/ToolStrip.astro';
 import StackPanel from '../components/StackPanel.astro';
 import AboutPanel from '../components/AboutPanel.astro';
+import ContactPanel from '../components/ContactPanel.astro';
 import '../styles/global.css';
 
 const title = `${site.name} · ${site.role}`;
@@ -61,10 +62,7 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
             <h2 class="reveal-heading" data-reveal tabindex="-1"><span class="reveal-line"><span>Skills</span></span></h2>
             <p data-reveal style="--reveal-order:1">{site.stack.join(' · ')}</p>
           </StackPanel>
-          <StackPanel id="contact">
-            <h2 class="reveal-heading" data-reveal tabindex="-1"><span class="reveal-line"><span>Contact</span></span></h2>
-            <a class="reveal-link" data-reveal style="--reveal-order:1" href={`mailto:${site.email}`}>{site.email}</a>
-          </StackPanel>
+          <ContactPanel />
         </Fragment>
       </HeroOverlap>
     </main>

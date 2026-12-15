@@ -1,0 +1,488 @@
+---
+import { site } from '../data/site';
+import StackPanel from './StackPanel.astro';
+
+const fields = [
+  ['FROM', site.location],
+  ['TO', 'Your team'],
+  ['ROLE', 'Flutter Developer'],
+  ['MODE', 'Remote'],
+  ['TIME ZONE', site.timeZone],
+  ['STATUS', 'Open'],
+] as const;
+
+const storeUrl = site.projects.find(({ slug }) => slug === 'journeo')?.playStoreUrl;
+const links = [
+  { label: 'GitHub', href: site.links.github },
+  { label: 'LinkedIn', href: site.links.linkedIn },
+  { label: 'Play Store', href: storeUrl },
+  { label: 'Download resume', href: site.resumePath, download: true },
+];
+const localTime = new Intl.DateTimeFormat('en-IN', {
+  timeZone: site.timeZoneId, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+}).format(new Date());
+---
+<StackPanel id="contact">
+  <div class="contact-layout" data-contact-layout>
+    <div class="contact-copy">
+      <p class="contact-label">Contact</p>
+      <h2 tabindex="-1">
+        <span class="contact-mask"><span>Let's build</span></span>
+        <span class="contact-mask"><span>something.</span></span>
+      </h2>
+      <p class="contact-description">Open to remote Flutter roles. I reply fast.</p>
+    </div>
+
+    <div class="pass-area" data-pass-area>
+      <div class="pass-entry" data-pass-entry>
+        <div class="pass-motion" data-pass-motion>
+          <div class="boarding-pass">
+            <div class="ticket-main">
+              <dl>
+                {fields.map(([label, value]) => (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd>
+                      {label === 'STATUS' && <span class="status-dot" data-status-dot aria-hidden="true"></span>}
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <button class="copy-email" type="button" data-copy-email aria-label={`Copy email address: ${site.email}`}>
+                <span>{site.email}</span>
+              </button>
+              <div class="copy-feedback" role="status" aria-live="polite">
+                <span data-copied hidden>Copied</span>
+                <span data-copy-error hidden>Select and copy</span>
+              </div>
+            </div>
+
+            <div class="ticket-stub" data-ticket-stub>
+              <ul>
+                {links.map(({ label, href, download }) => href && (
+                  <li>
+                    <a
+                      href={href}
+                      download={download}
+                      target={download ? undefined : '_blank'}
+                      rel={download ? undefined : 'noopener noreferrer'}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <span class="barcode" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="contact-footer">
+    <span><time datetime={localTime} data-contact-clock data-zone={site.timeZoneId}>{localTime}</time> IST</span>
+    <span>{site.availability}</span>
+  </footer>
+</StackPanel>
+
+<style>
+  :global(#contact) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    block-size: 100svh;
+    padding-block: clamp(1.75rem, 4svh, 3rem) clamp(1rem, 3svh, 2rem);
+  }
+
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+    align-items: center;
+    gap: clamp(1rem, 3.25vw, 3rem);
+  }
+
+  .contact-copy,
+  .pass-area,
+  .ticket-main { min-width: 0; }
+
+  .contact-copy .contact-label {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
+  }
+
+  h2 {
+    margin: 0;
+    font: 530 clamp(3.15rem, 7.3vw, 7.5rem)/0.93 Newsreader, serif;
+    letter-spacing: -0.075em;
+  }
+
+  .contact-mask {
+    display: block;
+    overflow: clip;
+    padding: 0.11em 0;
+    margin-block: -0.11em;
+  }
+
+  .contact-mask > span { display: block; }
+  .contact-mask:nth-child(2) { color: var(--accent); }
+
+  .contact-copy .contact-description {
+    margin: clamp(1rem, 2.8vw, 1.85rem) 0 0;
+    font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+  }
+
+  .pass-area {
+    justify-self: end;
+    width: min(100%, 38.75rem);
+    perspective: 1200px;
+  }
+
+  .pass-area, .pass-entry, .pass-motion, .boarding-pass, .ticket-stub {
+    transform-style: preserve-3d;
+  }
+
+  .boarding-pass {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(8.4rem, 29%);
+    transform: rotateZ(-2deg);
+    color: var(--ink);
+    font: 0.875rem/1.45 'DejaVu Sans Mono', monospace;
+    --ticket-focus: #0965b7;
+  }
+
+  .ticket-main, .ticket-stub { background: var(--paper); }
+
+  .ticket-main {
+    align-content: center;
+    padding: clamp(0.9rem, 2vw, 1.75rem);
+    border-radius: 1.05rem 0 0 1.05rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem 0.7rem;
+    margin: 0 0 clamp(1rem, 2vw, 1.5rem);
+  }
+
+  dt { font-size: 0.7rem; letter-spacing: 0.035em; color: #655344; }
+  dd { margin: 0.15rem 0 0; font-weight: 700; }
+
+  .status-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.3rem;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.04em;
+  }
+
+  .copy-email {
+    display: inline-block;
+    max-width: 100%;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 700 clamp(0.72rem, 1.37vw, 1.23rem)/1.25 'DejaVu Sans Mono', monospace;
+    letter-spacing: -0.055em;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .copy-email:hover { color: var(--ticket-focus); }
+  .boarding-pass :focus-visible { outline-color: var(--ticket-focus); }
+
+  .copy-feedback { min-height: 1.25rem; font-size: 0.75rem; color: var(--ticket-focus); }
+
+  .ticket-stub {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.7rem;
+    padding: 1rem 0.9rem 1.2rem;
+    border-radius: 0 1.05rem 1.05rem 0;
+    transform-origin: left center;
+  }
+
+  .ticket-stub::before {
+    position: absolute;
+    content: '';
+    inset: 0 auto 0 0;
+    width: 1px;
+    background: repeating-linear-gradient(to bottom, #6d5847 0 4px, transparent 4px 8px);
+  }
+
+  ul { display: grid; margin: 0; padding: 0; list-style: none; }
+
+  .ticket-stub a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--ink);
+    font-size: 0.78rem;
+    text-underline-offset: 0.16em;
+  }
+
+  .ticket-stub a:hover { color: var(--ticket-focus); }
+
+  .barcode {
+    display: block;
+    height: 1rem;
+    background: repeating-linear-gradient(to right,
+      currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px,
+      transparent 5px 9px, currentColor 9px 12px, transparent 12px 14px);
+    opacity: 0.7;
+  }
+
+  .contact-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.45rem 1rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    color: var(--muted);
+    font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
+  }
+
+  .contact-footer time { color: var(--text); }
+
+  @media (min-width: 768px) and (max-width: 1000px) {
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (width < 768px), (prefers-reduced-motion: reduce) {
+    :global(#contact) { gap: 0.8rem; padding-block: 0.8rem; }
+    .contact-layout {
+      grid-template-columns: 1fr;
+      align-content: center;
+      justify-self: center;
+      width: min(100%, 38.75rem);
+      gap: clamp(1rem, 3svh, 1.55rem);
+    }
+    .contact-copy .contact-label { margin-block-end: 0.55rem; }
+    h2 { font-size: clamp(2.65rem, 13vw, 4.1rem); }
+    .contact-copy .contact-description { margin-block-start: 0.75rem; }
+    .pass-area { justify-self: center; }
+    .boarding-pass { display: block; transform: none; }
+    .ticket-main { border-radius: 1.05rem 1.05rem 0 0; }
+    .ticket-stub { padding-block: 0.55rem 0.85rem; border-radius: 0 0 1.05rem 1.05rem; }
+    .ticket-stub::before {
+      inset: 0 0 auto;
+      width: 100%;
+      height: 1px;
+      background: repeating-linear-gradient(to right, #6d5847 0 4px, transparent 4px 8px);
+    }
+    .ticket-stub ul { grid-template-columns: 1fr auto; gap: 0 0.6rem; }
+    .copy-email { font-size: clamp(0.82rem, 4.05vw, 1.08rem); }
+  }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    [data-contact-ready]:not([data-contact-played]) .contact-mask > span { transform: translateY(115%); }
+    [data-contact-ready]:not([data-contact-played]) .pass-entry { transform: translateX(32px); }
+  }
+</style>
+
+<script>
+  import { animate, cancelFrame, frame, springValue, styleEffect } from 'motion';
+
+  const section = document.getElementById('contact');
+  const layout = section?.querySelector<HTMLElement>('[data-contact-layout]');
+  const area = section?.querySelector<HTMLElement>('[data-pass-area]');
+  const motionLayer = section?.querySelector<HTMLElement>('[data-pass-motion]');
+  const copy = section?.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const email = copy?.querySelector('span');
+  const copied = section?.querySelector<HTMLElement>('[data-copied]');
+  const copyError = section?.querySelector<HTMLElement>('[data-copy-error]');
+  const time = section?.querySelector<HTMLTimeElement>('[data-contact-clock]');
+  const entryMotion = matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
+  const desktopPointer = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  let feedbackTimer: number | undefined;
+  let clockTimer: number | undefined;
+  let disposeTilt: (() => void) | undefined;
+  const intro: ReturnType<typeof animate>[] = [];
+  const ease = [0.2, 0.9, 0.3, 1.05] as const;
+
+  if (copy && email && copied && copyError) {
+    copy.addEventListener('click', async () => {
+      let success = false;
+      const value = email.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(value);
+        success = true;
+      } catch {
+        const selection = getSelection();
+        if (selection) {
+          const range = document.createRange();
+          range.selectNodeContents(email);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          try {
+            success = document.execCommand('copy');
+          } catch {
+            // Keep the selected address available for manual copying.
+          }
+          if (success) selection.removeAllRanges();
+        }
+      }
+
+      window.clearTimeout(feedbackTimer);
+      copied.hidden = !success;
+      copyError.hidden = success;
+      feedbackTimer = window.setTimeout(() => {
+        copied.hidden = true;
+        copyError.hidden = true;
+      }, 1500);
+    });
+  }
+
+  if (time) {
+    const formatter = new Intl.DateTimeFormat('en-IN', {
+      timeZone: time.dataset.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    });
+    const updateClock = () => {
+      const now = new Date();
+      time.textContent = formatter.format(now);
+      time.dateTime = time.textContent;
+      window.clearTimeout(clockTimer);
+      clockTimer = window.setTimeout(updateClock, 60_000 - now.getTime() % 60_000);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateClock();
+    });
+    window.addEventListener('pageshow', updateClock);
+    updateClock();
+  }
+
+  if (section && layout) {
+    const pass = section.querySelector<HTMLElement>('[data-pass-entry]');
+    const stub = section.querySelector<HTMLElement>('[data-ticket-stub]');
+    const status = section.querySelector<HTMLElement>('[data-status-dot]');
+    let played = false;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || played || !entryMotion.matches) return;
+      played = true;
+      observer.disconnect();
+      layout.dataset.contactPlayed = '';
+
+      layout.querySelectorAll<HTMLElement>('.contact-mask > span').forEach((line, index) => {
+        intro.push(animate(line, { transform: ['translateY(115%)', 'translateY(0%)'] },
+          { duration: 0.56, delay: index * 0.08, ease }));
+      });
+
+      if (pass) intro.push(animate(pass, {
+        transform: ['translateX(32px) rotateZ(5deg)', 'translateX(-4px) rotateZ(-1.25deg)', 'translateX(0px) rotateZ(0deg)'],
+      }, { duration: 0.7, delay: 0.23, times: [0, 0.78, 1], ease }));
+
+      if (stub) intro.push(animate(stub, {
+        transform: ['rotateY(0deg)', 'rotateY(-9deg)', 'rotateY(0deg)'],
+      }, { duration: 0.42, delay: 0.93, ease }));
+
+      if (status) intro.push(animate(status, {
+        transform: ['scale(1)', 'scale(1.55)', 'scale(1)'],
+      }, { duration: 0.29, delay: 1.35, ease }));
+    }, { threshold: 0.6 });
+
+    const stopIntro = () => {
+      observer.disconnect();
+      for (const animation of intro.splice(0)) animation.cancel();
+    };
+
+    if (entryMotion.matches) {
+      layout.dataset.contactReady = '';
+      observer.observe(section);
+    }
+
+    entryMotion.addEventListener('change', ({ matches }) => {
+      if (matches) return;
+      stopIntro();
+      delete layout.dataset.contactReady;
+      delete layout.dataset.contactPlayed;
+    });
+
+    window.addEventListener('pagehide', stopIntro);
+    window.addEventListener('pageshow', ({ persisted }) => {
+      if (persisted && !played && entryMotion.matches && layout.hasAttribute('data-contact-ready')) {
+        observer.observe(section);
+      }
+    });
+  }
+
+  if (area && motionLayer) {
+    const syncTilt = () => {
+      disposeTilt?.();
+      disposeTilt = undefined;
+      if (!desktopPointer.matches) return;
+
+      const listeners = new AbortController();
+      const spring = { stiffness: 170, damping: 27 };
+      const x = springValue(0, spring);
+      const y = springValue(0, spring);
+      const lift = springValue(0, spring);
+      const unbind = styleEffect(motionLayer, { rotateX: x, rotateY: y, y: lift });
+      const opts = { signal: listeners.signal, passive: true };
+      let point: { x: number; y: number } | undefined;
+
+      function update() {
+        const hovered = Boolean(point);
+        lift.set(hovered || area!.matches(':focus-within') ? -8 : 0);
+        if (!point) {
+          x.set(0);
+          y.set(0);
+          return;
+        }
+
+        const rect = area!.getBoundingClientRect();
+        const across = (point.x - rect.left) * 2 / rect.width - 1;
+        const down = (point.y - rect.top) * 2 / rect.height - 1;
+        const radius = Math.max(1, Math.hypot(across, down));
+        x.set(4 * down / radius);
+        y.set(-4 * across / radius);
+      }
+
+      area.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        point = { x: event.clientX, y: event.clientY };
+        frame.read(update);
+      }, opts);
+      area.addEventListener('pointerleave', () => { point = undefined; frame.read(update); }, opts);
+      area.addEventListener('focusin', () => frame.read(update), opts);
+      area.addEventListener('focusout', () => frame.read(update), opts);
+
+      disposeTilt = () => {
+        listeners.abort();
+        cancelFrame(update);
+        unbind();
+        x.destroy();
+        y.destroy();
+        lift.destroy();
+        motionLayer.style.removeProperty('transform');
+      };
+    };
+
+    desktopPointer.addEventListener('change', syncTilt);
+    window.addEventListener('pageshow', ({ persisted }) => { if (persisted) syncTilt(); });
+    syncTilt();
+  }
+
+  window.addEventListener('pagehide', () => {
+    disposeTilt?.();
+    disposeTilt = undefined;
+    window.clearTimeout(feedbackTimer);
+    window.clearTimeout(clockTimer);
+    if (copied) copied.hidden = true;
+    if (copyError) copyError.hidden = true;
+  });
+</script>

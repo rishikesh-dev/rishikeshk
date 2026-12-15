@@ -30,6 +30,7 @@ type Site = {
   selfTaught: boolean;
   location: string;
   timeZone: string;
+  timeZoneId: string;
   email: string;
   links: { github: string; linkedIn?: string };
   resumePath: string;
@@ -48,7 +49,8 @@ export const site: Site = {
   selfTaught: true,
   location: 'Kerala, India',
   timeZone: 'IST (UTC+5:30)',
-  email: 'rishikeshk.richi@gmail.com',
+  timeZoneId: 'Asia/Kolkata',
+  email: 'rishikeshdeveloperrichi@gmail.com',
   links: { github: 'https://github.com/rishikesh-dev' },
   resumePath: '/resume.pdf',
   availability: 'Open to remote Flutter roles',
