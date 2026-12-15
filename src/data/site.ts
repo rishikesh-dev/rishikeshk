@@ -131,9 +131,8 @@ export const site = {
     packages,
   },
   contact: {
-    emailSubject: 'Flutter portfolio inquiry',
+    emailSubject: 'Flutter developer role',
     headline: ["Let's build", 'something.'],
-    description: `${availability}. I reply fast.`,
     fields: boardingFields,
   },
   projects: [

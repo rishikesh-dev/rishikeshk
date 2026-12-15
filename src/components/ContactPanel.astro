@@ -4,14 +4,11 @@ import StackPanel from './StackPanel.astro';
 
 const emailHref = `mailto:${site.email}?subject=${encodeURIComponent(site.contact.emailSubject)}`;
 const links = [
-  { label: labels.github, href: site.links.github },
-  { label: labels.linkedin, href: site.links.linkedin },
-  { label: labels.playStore, href: site.links.playStore },
-  { label: labels.resume, href: site.links.resume, download: true },
+  { label: labels.resume, href: site.links.resume, download: true, icon: 'M8 2v8m-3-3 3 3 3-3M3 12v2h10v-2' },
+  { label: labels.github, href: site.links.github, icon: 'm5 4-4 4 4 4m6-8 4 4-4 4M9 3 7 13' },
+  { label: labels.linkedin, href: site.links.linkedin, icon: 'M6 10l4-4M5 11l-1 1a2.1 2.1 0 0 1-3-3l4-4a2.1 2.1 0 0 1 3 0m0 6a2.1 2.1 0 0 0 3 0l4-4a2.1 2.1 0 0 0-3-3l-1 1' },
+  { label: labels.playStore, href: site.links.playStore, icon: 'M4 2v12l10-6L4 2Z' },
 ];
-const localTime = new Intl.DateTimeFormat('en-IN', {
-  timeZone: site.timeZoneId, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-}).format(new Date());
 ---
 <StackPanel id="contact">
   <div class="contact-layout" data-contact-layout>
@@ -21,7 +18,6 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
         <span class="contact-mask"><span>{site.contact.headline[0]}</span></span>
         <span class="contact-mask"><span>{site.contact.headline[1]}</span></span>
       </h2>
-      <p class="contact-description">{site.contact.description}</p>
     </div>
 
     <div class="pass-area" data-pass-area>
@@ -41,32 +37,34 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
                 ))}
               </dl>
 
-              <button class="copy-email" type="button" data-copy-email aria-label={`Copy email address: ${site.email}`}>
-                <span>{site.email}</span>
-              </button>
-              <div class="copy-feedback" role="status" aria-live="polite">
-                <span data-copied hidden>Copied</span>
-                <span data-copy-error hidden>Email selected. Copy it manually.</span>
+              <p class="ticket-email" data-email-address>{site.email}</p>
+              <div class="email-actions">
+                <button class="pass-button copy-email" type="button" data-copy-email>
+                  <span data-copy-label>Copy email</span>
+                  <span data-copied hidden>Copied ✓</span>
+                </button>
+                <a class="pass-button send-email" href={emailHref}>{labels.sendEmail}</a>
               </div>
-              <a class="send-email" href={emailHref}>{labels.sendEmail}</a>
+              <span class="copy-feedback" role="status" data-copy-feedback></span>
             </div>
 
             <div class="ticket-stub" data-ticket-stub>
               <ul>
-                {links.map(({ label, href, download }) => href && (
+                {links.map(({ label, href, download, icon }) => href && (
                   <li>
                     <a
+                      class:list={['pass-button', { 'resume-button': download }]}
                       href={href}
                       download={download}
                       target={download ? undefined : '_blank'}
                       rel={download ? undefined : 'noopener noreferrer'}
                     >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icon} /></svg>
                       {label}
                     </a>
                   </li>
                 ))}
               </ul>
-              <span class="barcode" aria-hidden="true"></span>
             </div>
           </div>
         </div>
@@ -75,23 +73,23 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
   </div>
 
   <footer class="contact-footer">
-    <span><time datetime={localTime} data-contact-clock data-zone={site.timeZoneId}>{localTime}</time> {site.timezoneLabel}</span>
-    <span>{site.availability}</span>
+    <span>© 2026 {site.name}</span>
+    <a href="#top">Back to top ↑</a>
   </footer>
 </StackPanel>
 
 <style>
   :global(#contact) {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(min-content, 1fr) auto;
     gap: 1.25rem;
-    block-size: 100svh;
+    min-block-size: 100svh;
     padding-block: clamp(1.75rem, 4svh, 3rem) clamp(1rem, 3svh, 2rem);
   }
 
   .contact-layout {
     display: grid;
-    grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
     align-items: center;
     gap: clamp(1rem, 3.25vw, 3rem);
   }
@@ -122,14 +120,9 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
   .contact-mask > span { display: block; }
   .contact-mask:nth-child(2) { color: var(--accent); }
 
-  .contact-copy .contact-description {
-    margin: clamp(1rem, 2.8vw, 1.85rem) 0 0;
-    font-size: clamp(0.875rem, 1.3vw, 1.125rem);
-  }
-
   .pass-area {
     justify-self: end;
-    width: min(100%, 38.75rem);
+    width: min(100%, 45rem);
     perspective: 1200px;
   }
 
@@ -139,8 +132,8 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
 
   .boarding-pass {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(8.4rem, 29%);
-    transform: rotateZ(-2deg);
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 29%);
+    transform: rotateZ(-1deg);
     color: var(--ink);
     font: 0.875rem/1.45 'DejaVu Sans Mono', monospace;
     --ticket-focus: #0965b7;
@@ -150,6 +143,7 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
 
   .ticket-main {
     align-content: center;
+    container-type: inline-size;
     padding: clamp(0.9rem, 2vw, 1.75rem);
     border-radius: 1.05rem 0 0 1.05rem;
   }
@@ -174,26 +168,47 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
     vertical-align: 0.04em;
   }
 
-  .copy-email {
-    display: inline-block;
-    max-width: 100%;
+  .ticket-main .ticket-email {
+    color: var(--ink);
+    margin: 0 0 1rem;
+    font: 700 min(clamp(22px, 2.6vw, 34px), 6.15cqi)/1.2 'DejaVu Sans Mono', monospace;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    user-select: text;
+  }
+
+  .email-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
+  .pass-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
     min-block-size: 44px;
-    padding: 0;
-    border: 0;
+    padding-inline: 0.65rem;
+    border: 1px solid #6d5847;
+    border-radius: 0.4rem;
     background: transparent;
     color: var(--ink);
-    font: 700 clamp(0.72rem, 1.37vw, 1.23rem)/1.25 'DejaVu Sans Mono', monospace;
-    letter-spacing: -0.055em;
-    text-align: left;
-    overflow-wrap: anywhere;
-    user-select: text;
+    font: 700 0.75rem/1.3 'DejaVu Sans Mono', monospace;
+    text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
   }
 
-  .copy-email:hover { color: var(--ticket-focus); }
+  .copy-email { background: var(--ink); color: var(--paper); }
+  .copy-email span[hidden] { display: none; }
+  .resume-button { background: var(--accent); border-color: var(--ink); }
+  .pass-button svg { inline-size: 1em; block-size: 1em; flex: none; }
   .boarding-pass :focus-visible { outline-color: var(--ticket-focus); }
 
-  .copy-feedback { min-height: 1.25rem; font-size: 0.75rem; color: var(--ticket-focus); }
+  .copy-feedback { display: block; min-block-size: 1.1rem; margin-block-start: .35rem; font-size: .75rem; }
+  .copy-feedback[data-success] { color: transparent; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .pass-button { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
+    .pass-button:hover { transform: translateY(-3px); }
+  }
 
   .ticket-stub {
     position: relative;
@@ -213,45 +228,27 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
     background: repeating-linear-gradient(to bottom, #6d5847 0 4px, transparent 4px 8px);
   }
 
-  ul { display: grid; margin: 0; padding: 0; list-style: none; }
-
-  .ticket-stub a, .send-email {
-    display: flex;
-    align-items: center;
-    min-block-size: 44px;
-    color: var(--ink);
-    font-size: 0.78rem;
-    text-underline-offset: 0.16em;
-  }
-
-  .send-email { width: fit-content; }
-
-  .ticket-stub a:hover, .send-email:hover { color: var(--ticket-focus); }
-
-  .barcode {
-    display: block;
-    height: 1rem;
-    background: repeating-linear-gradient(to right,
-      currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px,
-      transparent 5px 9px, currentColor 9px 12px, transparent 12px 14px);
-    opacity: 0.7;
-  }
+  .ticket-stub ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+  .ticket-stub .pass-button { width: 100%; }
 
   .contact-footer {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.45rem 1rem;
-    border-top: 1px solid var(--line);
-    padding-top: 1rem;
+    gap: 0.25rem 1rem;
     color: var(--muted);
     font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
   }
 
-  .contact-footer time { color: var(--text); }
+  .contact-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--text);
+  }
 
-  @media (min-width: 768px) and (max-width: 1000px) {
+  @media (min-width: 768px) and (max-width: 1100px) {
     dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
@@ -261,12 +258,11 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
       grid-template-columns: 1fr;
       align-content: center;
       justify-self: center;
-      width: min(100%, 38.75rem);
+      width: min(100%, 45rem);
       gap: clamp(1rem, 3svh, 1.55rem);
     }
     .contact-copy .contact-label { margin-block-end: 0.55rem; }
     h2 { font-size: clamp(2.65rem, 13vw, 4.1rem); }
-    .contact-copy .contact-description { margin-block-start: 0.75rem; }
     .pass-area { justify-self: center; }
     .boarding-pass { display: block; transform: none; }
     .ticket-main { border-radius: 1.05rem 1.05rem 0 0; }
@@ -277,8 +273,6 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
       height: 1px;
       background: repeating-linear-gradient(to right, #6d5847 0 4px, transparent 4px 8px);
     }
-    .ticket-stub ul { grid-template-columns: 1fr auto; gap: 0 0.6rem; }
-    .copy-email { font-size: clamp(0.82rem, 4.05vw, 1.08rem); }
   }
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
@@ -295,20 +289,19 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
   const area = section?.querySelector<HTMLElement>('[data-pass-area]');
   const motionLayer = section?.querySelector<HTMLElement>('[data-pass-motion]');
   const copy = section?.querySelector<HTMLButtonElement>('[data-copy-email]');
-  const email = copy?.querySelector('span');
+  const email = section?.querySelector<HTMLElement>('[data-email-address]');
+  const copyLabel = copy?.querySelector<HTMLElement>('[data-copy-label]');
   const copied = section?.querySelector<HTMLElement>('[data-copied]');
-  const copyError = section?.querySelector<HTMLElement>('[data-copy-error]');
-  const time = section?.querySelector<HTMLTimeElement>('[data-contact-clock]');
+  const feedback = section?.querySelector<HTMLElement>('[data-copy-feedback]');
   const entryMotion = matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
   const desktopPointer = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
   let feedbackTimer: number | undefined;
-  let clockTimer: number | undefined;
   let disposeTilt: (() => void) | undefined;
   const intro: ReturnType<typeof animate>[] = [];
   const ease = [0.2, 0.9, 0.3, 1.05] as const;
 
-  if (copy && email && copied && copyError) {
+  if (copy && email && copyLabel && copied && feedback) {
     copy.addEventListener('click', async () => {
       let success = false;
       const value = email.textContent.trim();
@@ -332,32 +325,17 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
       }
 
       window.clearTimeout(feedbackTimer);
+      copyLabel.hidden = success;
       copied.hidden = !success;
-      copyError.hidden = success;
+      feedback.toggleAttribute('data-success', success);
+      feedback.textContent = success ? (copied.textContent ?? '') : 'Email selected. Copy it manually.';
       feedbackTimer = window.setTimeout(() => {
+        copyLabel.hidden = false;
         copied.hidden = true;
-        copyError.hidden = true;
+        feedback.textContent = '';
+        feedback.removeAttribute('data-success');
       }, 1500);
     });
-  }
-
-  if (time) {
-    const formatter = new Intl.DateTimeFormat('en-IN', {
-      timeZone: time.dataset.zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    });
-    const updateClock = () => {
-      const now = new Date();
-      time.textContent = formatter.format(now);
-      time.dateTime = time.textContent;
-      window.clearTimeout(clockTimer);
-      clockTimer = window.setTimeout(updateClock, 60_000 - now.getTime() % 60_000);
-    };
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) updateClock();
-    });
-    window.addEventListener('pageshow', updateClock);
-    updateClock();
   }
 
   if (section && layout) {
@@ -476,8 +454,8 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
     disposeTilt?.();
     disposeTilt = undefined;
     window.clearTimeout(feedbackTimer);
-    window.clearTimeout(clockTimer);
     if (copied) copied.hidden = true;
-    if (copyError) copyError.hidden = true;
+    if (copyLabel) copyLabel.hidden = false;
+    if (feedback) feedback.textContent = '';
   });
 </script>
