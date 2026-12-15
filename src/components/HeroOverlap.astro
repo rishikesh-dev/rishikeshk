@@ -7,29 +7,45 @@ import ProjectsSection from './ProjectsSection.astro';
     <div class="hero-dim" data-hero-dim aria-hidden="true"></div>
   </div>
 
-  <div class="projects-layer">
-    <span class="overlap-edge" data-overlap-edge aria-hidden="true"></span>
+  <div class="overlap-marker" aria-hidden="true">
+    <span class="overlap-edge" data-overlap-edge></span>
+  </div>
+  <div class="projects-layer" data-projects-layer>
+    <div class="stack-surface" aria-hidden="true">
+      <span class="stack-cap" data-stack-cap></span>
+      <span class="stack-fill" data-stack-fill></span>
+    </div>
     <ProjectsSection />
   </div>
 </div>
 
 <style>
-  .hero-pin { position: relative; }
+  .hero-pin,
+  .projects-layer {
+    position: relative;
+    min-height: 100svh;
+  }
+
+  .hero-scale :global(.hero) { min-height: 100svh; }
 
   .hero-dim {
     position: absolute;
     inset: 0;
     z-index: 1;
-    background-color: var(--background);
+    background: var(--background);
     opacity: 0;
     pointer-events: none;
   }
 
   .projects-layer {
-    position: relative;
+    --stack-radius: 32px;
+    --stack-surface: #101116;
     z-index: 2;
-    background: var(--background);
   }
+
+  .projects-layer :global(.projects) { position: relative; }
+
+  .overlap-marker { position: relative; }
 
   .overlap-edge {
     position: absolute;
@@ -38,18 +54,53 @@ import ProjectsSection from './ProjectsSection.astro';
     pointer-events: none;
   }
 
+  .stack-surface {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .stack-surface::before,
+  .stack-cap,
+  .stack-fill {
+    position: absolute;
+    inset-inline: 0;
+    background: var(--stack-surface);
+  }
+
+  .stack-surface::before {
+    content: '';
+    inset-block: var(--stack-radius) 0;
+  }
+
+  .stack-cap,
+  .stack-fill { height: var(--stack-radius); }
+
+  .stack-cap {
+    top: 0;
+    border-radius: var(--stack-radius) var(--stack-radius) 0 0;
+    transform-origin: top;
+  }
+
+  .stack-fill { top: var(--stack-radius); }
+
   @media (prefers-reduced-motion: no-preference) {
-    .hero-pin {
+    .hero-pin,
+    .projects-layer {
       position: sticky;
       top: 0;
-      z-index: 0;
     }
 
+    .hero-pin { z-index: 0; }
     .hero-scale { transform-origin: center 37%; }
   }
 
   @media (width < 768px) {
-    .hero-dim { background-color: color-mix(in srgb, var(--background) 65%, transparent); }
+    .projects-layer { --stack-radius: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .projects-layer { --stack-radius: 0px; }
   }
 </style>
 
@@ -60,30 +111,38 @@ import ProjectsSection from './ProjectsSection.astro';
   const scale = story?.querySelector<HTMLElement>('[data-hero-scale]');
   const dim = story?.querySelector<HTMLElement>('[data-hero-dim]');
   const edge = story?.querySelector<HTMLElement>('[data-overlap-edge]');
+  const cap = story?.querySelector<HTMLElement>('[data-stack-cap]');
+  const fill = story?.querySelector<HTMLElement>('[data-stack-fill]');
   const tiles = Array.from(story?.querySelectorAll<HTMLElement>('portfolio-scene .tile') ?? []);
 
-  if (scale && dim && edge) {
+  if (scale && dim && edge && cap && fill) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const desktop = matchMedia('(min-width: 768px)');
     const options = { duration: 1, ease: 'linear', autoplay: false } as const;
-    let dimming: ReturnType<typeof animate> | undefined;
-    let scaling: ReturnType<typeof animate> | undefined;
-    let sinking: ReturnType<typeof animate> | undefined;
+    let incoming: ReturnType<typeof animate>[] | undefined;
+    let outgoing: ReturnType<typeof animate>[] | undefined;
     let stopTracking: (() => void) | undefined;
     let progress = 0;
 
     const applyProgress = (value: number) => {
       progress = value;
-      dimming ??= animate(dim, { opacity: [0, 0.6] }, options);
-      dimming.time = value;
+      incoming ??= [
+        animate(cap, { transform: ['scaleY(1)', 'scaleY(0)'] }, options),
+        animate(fill, { transform: ['translateY(0%)', 'translateY(-100%)'] }, options),
+      ];
+      for (const animation of incoming) animation.time = value;
 
-      if (desktop.matches) {
-        scaling ??= animate(scale, { transform: ['scale(1)', 'scale(0.92)'] }, options);
-        if (tiles.length) sinking ??= animate(tiles, { translate: ['0px 0px 0px', '0px 0px -6px'] }, options);
+      if (desktop.matches && !outgoing) {
+        outgoing = [
+          animate(dim, { opacity: [0, 0.5] }, options),
+          animate(scale, { transform: ['translateY(0vh) scale(1)', 'translateY(-4vh) scale(0.94)'] }, options),
+        ];
+        if (tiles.length) {
+          outgoing.push(animate(tiles, { translate: ['0px 0px 0px', '0px 0px -6px'] }, options));
+        }
       }
 
-      if (scaling) scaling.time = desktop.matches ? value : 0;
-      if (sinking) sinking.time = desktop.matches ? value : 0;
+      for (const animation of outgoing ?? []) animation.time = desktop.matches ? value : 0;
     };
 
     const stop = () => {
@@ -105,21 +164,25 @@ import ProjectsSection from './ProjectsSection.astro';
       observer.disconnect();
       stop();
       if (reduced.matches) {
-        for (const animation of [dimming, scaling, sinking]) {
-          if (animation) animation.time = 0;
-        }
+        for (const animation of incoming ?? []) animation.time = 0;
+        for (const animation of outgoing ?? []) animation.time = 0;
       } else {
         observer.observe(edge);
       }
     };
 
     desktop.addEventListener('change', () => {
-      if (!reduced.matches && dimming) applyProgress(progress);
+      if (!reduced.matches && incoming) applyProgress(progress);
     });
     reduced.addEventListener('change', syncMotionPreference);
-    window.addEventListener('pagehide', () => {
+
+    window.addEventListener('pagehide', ({ persisted }) => {
       observer.disconnect();
       stop();
+      if (!persisted) {
+        for (const animation of incoming ?? []) animation.cancel();
+        for (const animation of outgoing ?? []) animation.cancel();
+      }
     });
     window.addEventListener('pageshow', syncMotionPreference);
     syncMotionPreference();

@@ -4,6 +4,7 @@ import HeroScene from '../components/HeroScene.astro';
 import HeroOverlap from '../components/HeroOverlap.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import PageMotion from '../components/PageMotion.astro';
+import ScrollSetup from '../components/ScrollSetup.astro';
 import ToolStrip from '../components/ToolStrip.astro';
 import '../styles/global.css';
 
@@ -35,6 +36,7 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
   </head>
   <body>
     <PageMotion />
+    <ScrollSetup />
     <SiteHeader />
     <main>
       <HeroOverlap>
