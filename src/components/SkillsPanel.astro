@@ -1,7 +1,6 @@
 ---
 import { labels, pubspecPackages, site } from '../data/site';
 import StackPanel from './StackPanel.astro';
-import ToolStrip from './ToolStrip.astro';
 import TypingText from './TypingText.astro';
 
 const { skills } = site;
@@ -10,8 +9,7 @@ const snapshots = import.meta.glob<string>('../data/pubspec.yaml', {
   import: 'default',
   eager: true,
 });
-const dependencies = pubspecPackages(snapshots['../data/pubspec.yaml'] ?? '');
-const hasDependencies = dependencies.length > 0;
+const dependencies = pubspecPackages(snapshots['../data/pubspec.yaml']);
 ---
 <StackPanel id="skills">
   <div class="skills-layout" data-skills-layout>
@@ -32,7 +30,7 @@ const hasDependencies = dependencies.length > 0;
           <div class="editor-source">
             <div class="source-lines">
               <code class="source-line" data-editor-line>
-                <span class="syntax-key"><TypingText text={skills.dependencyKey} /></span><span data-line-tail>:{hasDependencies ? '' : ' {}'}</span>
+                <span class="syntax-key"><TypingText text={skills.dependencyKey} /></span><span data-line-tail>:</span>
               </code>
               {dependencies.map(({ name, version, comment, tooltip }) => (
                 <code class="source-line package-line" data-editor-line tabindex="0" title={tooltip}>
@@ -45,23 +43,17 @@ const hasDependencies = dependencies.length > 0;
 
           <div class="editor-terminal">
             <code class="source-line command" data-editor-command><TypingText text={skills.command} /></code>
-            {hasDependencies && (
-              <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> {skills.result}</p>
-            )}
+            <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> {skills.result}</p>
           </div>
         </div>
       </div>
     </div>
   </div>
-
-  <div class="skills-tools"><ToolStrip /></div>
 </StackPanel>
 
 <style>
   :global(#skills) {
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: clamp(1rem, 3svh, 2.5rem);
     block-size: 100svh;
     min-block-size: 0;
     padding-block: clamp(1.25rem, 4svh, 3.25rem);
@@ -153,12 +145,17 @@ const hasDependencies = dependencies.length > 0;
 
   .editor .editor-result { margin: 0; color: var(--accent); font: inherit; }
   [data-editor-dot] { display: inline-block; inline-size: 0.45em; block-size: 0.45em; border-radius: 50%; background: var(--accent); }
-  .skills-tools :global(.tool-strip) { width: 100%; }
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     [data-editor-pending] .editor-entry { transform: translateY(26px) rotateX(8deg); }
     [data-editor-pending] :global([data-typing-mask]) { transform: scaleX(1); }
     [data-editor-pending] :is([data-line-tail], [data-line-comment], [data-editor-result]) { opacity: 0; }
+  }
+
+  @media (width < 768px) {
+    .syntax-comment { display: block; white-space: normal; padding-inline-start: 2ch; }
+    .package-line + .package-line { margin-block-start: 0.35rem; }
+    .source-lines { inline-size: auto; }
   }
 
   @media (width < 768px), (prefers-reduced-motion: reduce) {
@@ -172,9 +169,6 @@ const hasDependencies = dependencies.length > 0;
     h2 { font-size: clamp(2.55rem, 12vw, 4.2rem); }
     /* Clear the visual pose immediately if the preference changes mid-spring. */
     .editor, .editor-entry { transform: none !important; }
-    .skills-tools :global(.tool-track) { display: block; width: auto; animation: none; }
-    .skills-tools :global(.tool-track ul) { min-width: 0; flex-wrap: wrap; justify-content: center; }
-    .skills-tools :global(.tool-track .tool-copy) { display: none; }
   }
 </style>
 

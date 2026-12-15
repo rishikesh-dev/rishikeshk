@@ -119,6 +119,15 @@
       easing: easeOut,
       debounce: 160,
       distanceThreshold: `${thresholdPercent}%`,
+      onSnapComplete: ({ value }) => {
+        const marker = markers.find((point) =>
+          Math.abs(point.getBoundingClientRect().top + scrollY - value) <= 2,
+        );
+        const id = marker?.dataset.snapPoint;
+        if (!id) return;
+        const hash = id === 'hero' ? '#top' : `#${id}`;
+        if (location.hash !== hash) history.replaceState(history.state, '', hash);
+      },
     });
     snap.addElements(markers, { align: 'start', ignoreSticky: false, ignoreTransform: true });
     snap.stop();

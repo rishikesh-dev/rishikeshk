@@ -202,14 +202,11 @@ export const sections = [
   { id: 'contact', label: labels.contact },
 ] as const;
 
-export const toolStrip = ['Flutter', 'BLoC', 'Hive', 'RevenueCat', 'Firebase', 'fl_chart', 'go_router'] as const;
-
 export const caseStudyProjects = site.projects.filter(({ status, caseStudy }) => status === 'live' && caseStudy);
 
-export function pubspecPackages(snapshot: string) {
-  const versions = readCaretVersions(snapshot);
-  return site.skills.packages.flatMap((pkg) => {
-    const version = versions.get(pkg.name);
-    return version ? [{ ...pkg, version }] : [];
-  });
+export function pubspecPackages(snapshot: string | undefined) {
+  const packages = site.skills.packages;
+  const versions = readCaretVersions(snapshot, packages.map(({ name }) => name));
+  // The parser verifies that every requested package has a version.
+  return packages.map((pkg) => ({ ...pkg, version: versions.get(pkg.name)! }));
 }
