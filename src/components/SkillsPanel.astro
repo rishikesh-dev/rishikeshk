@@ -1,34 +1,41 @@
 ---
-import { skills } from '../data/skills';
+import { labels, pubspecPackages, site } from '../data/site';
 import StackPanel from './StackPanel.astro';
 import ToolStrip from './ToolStrip.astro';
 import TypingText from './TypingText.astro';
 
-const hasDependencies = skills.dependencies.length > 0;
+const { skills } = site;
+const snapshots = import.meta.glob<string>('../data/pubspec.yaml', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const dependencies = pubspecPackages(snapshots['../data/pubspec.yaml'] ?? '');
+const hasDependencies = dependencies.length > 0;
 ---
 <StackPanel id="skills">
   <div class="skills-layout" data-skills-layout>
     <div class="skills-copy">
-      <p class="skills-label">{skills.label}</p>
+      <p class="skills-label">{labels.skills}</p>
       <h2 tabindex="-1">{skills.headline}</h2>
       <p class="skills-description">{skills.description}</p>
     </div>
 
     <div class="editor-area" data-editor-area>
       <div class="editor-entry" data-editor-entry>
-        <div class="editor" data-editor role="region" aria-label="pubspec.yaml">
+        <div class="editor" data-editor role="region" aria-label={skills.filename}>
           <div class="editor-header">
             <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="editor-tab">pubspec.yaml</span>
+            <span class="editor-tab">{skills.filename}</span>
           </div>
 
           <div class="editor-source">
             <div class="source-lines">
               <code class="source-line" data-editor-line>
-                <span class="syntax-key"><TypingText text="dependencies" /></span><span data-line-tail>:{hasDependencies ? '' : ' {}'}</span>
+                <span class="syntax-key"><TypingText text={skills.dependencyKey} /></span><span data-line-tail>:{hasDependencies ? '' : ' {}'}</span>
               </code>
-              {skills.dependencies.map(({ name, version, comment }) => (
-                <code class="source-line package-line" data-editor-line tabindex="0">
+              {dependencies.map(({ name, version, comment, tooltip }) => (
+                <code class="source-line package-line" data-editor-line tabindex="0" title={tooltip}>
                   <span class="syntax-key"><TypingText text={`  ${name}`} /></span><span data-line-tail>: {version}</span>
                   <span class="syntax-comment" data-line-comment>  # {comment}</span>
                 </code>
@@ -37,9 +44,9 @@ const hasDependencies = skills.dependencies.length > 0;
           </div>
 
           <div class="editor-terminal">
-            <code class="source-line command" data-editor-command><TypingText text="$ flutter pub get" /></code>
+            <code class="source-line command" data-editor-command><TypingText text={skills.command} /></code>
             {hasDependencies && (
-              <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> Got dependencies!</p>
+              <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> {skills.result}</p>
             )}
           </div>
         </div>

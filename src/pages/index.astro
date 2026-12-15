@@ -1,5 +1,5 @@
 ---
-import { site } from '../data/site';
+import { labels, site } from '../data/site';
 import HeroScene from '../components/HeroScene.astro';
 import HeroOverlap from '../components/HeroOverlap.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -10,9 +10,9 @@ import AboutPanel from '../components/AboutPanel.astro';
 import ContactPanel from '../components/ContactPanel.astro';
 import '../styles/global.css';
 
-const title = `${site.name} · ${site.role}`;
+const { title } = site.meta;
 const canonical = new URL('/', Astro.site);
-const socialImage = new URL(site.meta.socialImagePath, canonical);
+const socialImage = new URL(site.meta.ogImage, canonical);
 ---
 <!doctype html>
 <html lang="en">
@@ -48,8 +48,8 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
             <h1 id="hero-title">{site.hero.headline} <em>{site.hero.emphasis}</em></h1>
             <p class="hero-description">{site.hero.description}</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="#projects">View projects</a>
-              <a class="button" href={site.resumePath} download>Download resume</a>
+              <a class="button button-primary" href="#projects">{labels.viewProjects}</a>
+              <a class="button" href={site.links.resume} download>{labels.resume}</a>
             </div>
           </div>
           <HeroScene />

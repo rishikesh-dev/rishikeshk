@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
+import { site } from './src/data/site.ts';
 
 export default defineConfig({
-  site: 'https://rishikeshk.vercel.app',
+  site: site.meta.url,
 });

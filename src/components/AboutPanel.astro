@@ -1,25 +1,20 @@
 ---
-import { site } from '../data/site';
+import { labels, site } from '../data/site';
 import StackPanel from './StackPanel.astro';
 
-const receipt = [
-  '1x Self-taught Flutter developer',
-  '1x App live on Google Play (Journeo) ... 500+ downloads',
-  '1x Package on pub.dev (revenuecat_bloc)',
-  'Stack: BLoC, Hive, RevenueCat, Firebase, fl_chart, GoRouter',
-];
+const { receipt } = site.about;
 ---
 <StackPanel id="about">
   <div class="about-layout" data-about-layout>
     <div class="about-copy">
-      <p class="about-label">About</p>
+      <p class="about-label">{labels.about}</p>
       <h2 tabindex="-1">
-        <span class="headline-mask"><span>Real products.</span></span>
-        <span class="headline-mask"><span>Real users.</span></span>
+        <span class="headline-mask"><span>{site.about.headline[0]}</span></span>
+        <span class="headline-mask"><span>{site.about.headline[1]}</span></span>
       </h2>
-      <p class="about-description">Self-taught Flutter developer from Kerala. I build it, ship it, and keep it running.</p>
+      <p class="about-description">{site.about.description}</p>
       <div class="about-action">
-        <a class="button button-primary" href={site.resumePath} download>Download resume</a>
+        <a class="button button-primary" href={site.links.resume} download>{labels.resume}</a>
       </div>
     </div>
 
@@ -27,20 +22,20 @@ const receipt = [
       <div class="receipt-shell receipt-shell--main">
         <div class="receipt-slot" aria-hidden="true"></div>
         <div class="receipt-paper receipt-paper--main">
-          <p class="receipt-name" data-print-line style="--line:0">RICHI K — FLUTTER DEVELOPER</p>
-          <p class="receipt-location" data-print-line style="--line:1">KERALA, INDIA</p>
+          <p class="receipt-name" data-print-line style="--line:0">{receipt.name}</p>
+          <p class="receipt-location" data-print-line style="--line:1">{receipt.location}</p>
           <ul class="receipt-items">
-            {receipt.map((line, index) => <li data-print-line style={`--line:${index + 2}`}>{line}</li>)}
+            {receipt.lines.map((line, index) => <li data-print-line style={`--line:${index + 2}`}>{line}</li>)}
           </ul>
-          <p class="receipt-total" data-print-line style="--line:6">TOTAL: real products, real users.</p>
-          <span class="receipt-stamp">OPEN TO REMOTE ROLES</span>
+          <p class="receipt-total" data-print-line style="--line:6">{receipt.total}</p>
+          <span class="receipt-stamp">{receipt.stamp}</span>
         </div>
       </div>
 
       <div class="receipt-shell receipt-shell--secondary">
         <div class="receipt-slot" aria-hidden="true"></div>
         <div class="receipt-paper receipt-paper--secondary">
-          <p><strong>NOW PRINTING</strong> — FlowLens, a BLoC inspector</p>
+          <p><strong>{receipt.printing}</strong>{receipt.printingDetail}</p>
         </div>
       </div>
     </div>

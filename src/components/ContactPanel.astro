@@ -1,22 +1,12 @@
 ---
-import { site } from '../data/site';
+import { labels, site } from '../data/site';
 import StackPanel from './StackPanel.astro';
 
-const fields = [
-  ['FROM', site.location],
-  ['TO', 'Your team'],
-  ['ROLE', 'Flutter Developer'],
-  ['MODE', 'Remote'],
-  ['TIME ZONE', site.timeZone],
-  ['STATUS', 'Open'],
-] as const;
-
-const storeUrl = site.projects.find(({ slug }) => slug === 'journeo')?.playStoreUrl;
 const links = [
-  { label: 'GitHub', href: site.links.github },
-  { label: 'LinkedIn', href: site.links.linkedIn },
-  { label: 'Play Store', href: storeUrl },
-  { label: 'Download resume', href: site.resumePath, download: true },
+  { label: labels.github, href: site.links.github },
+  { label: labels.linkedin, href: site.links.linkedin },
+  { label: labels.playStore, href: site.links.playStore },
+  { label: labels.resume, href: site.links.resume, download: true },
 ];
 const localTime = new Intl.DateTimeFormat('en-IN', {
   timeZone: site.timeZoneId, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -25,12 +15,12 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
 <StackPanel id="contact">
   <div class="contact-layout" data-contact-layout>
     <div class="contact-copy">
-      <p class="contact-label">Contact</p>
+      <p class="contact-label">{labels.contact}</p>
       <h2 tabindex="-1">
-        <span class="contact-mask"><span>Let's build</span></span>
-        <span class="contact-mask"><span>something.</span></span>
+        <span class="contact-mask"><span>{site.contact.headline[0]}</span></span>
+        <span class="contact-mask"><span>{site.contact.headline[1]}</span></span>
       </h2>
-      <p class="contact-description">Open to remote Flutter roles. I reply fast.</p>
+      <p class="contact-description">{site.contact.description}</p>
     </div>
 
     <div class="pass-area" data-pass-area>
@@ -39,11 +29,11 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
           <div class="boarding-pass">
             <div class="ticket-main">
               <dl>
-                {fields.map(([label, value]) => (
+                {site.contact.fields.map(({ label, value, status }) => (
                   <div>
                     <dt>{label}</dt>
                     <dd>
-                      {label === 'STATUS' && <span class="status-dot" data-status-dot aria-hidden="true"></span>}
+                      {status && <span class="status-dot" data-status-dot aria-hidden="true"></span>}
                       {value}
                     </dd>
                   </div>
@@ -83,7 +73,7 @@ const localTime = new Intl.DateTimeFormat('en-IN', {
   </div>
 
   <footer class="contact-footer">
-    <span><time datetime={localTime} data-contact-clock data-zone={site.timeZoneId}>{localTime}</time> IST</span>
+    <span><time datetime={localTime} data-contact-clock data-zone={site.timeZoneId}>{localTime}</time> {site.timezoneLabel}</span>
     <span>{site.availability}</span>
   </footer>
 </StackPanel>

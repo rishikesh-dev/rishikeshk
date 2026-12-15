@@ -1,5 +1,5 @@
 ---
-import type { Project } from '../data/site';
+import { labels, type Project } from '../data/site';
 
 interface Props {
   project: Project;
@@ -8,25 +8,26 @@ interface Props {
 
 const { project, order } = Astro.props;
 const study = project.caseStudy;
+const screenshots = project.screenshots ?? [];
 const titleId = `case-study-${project.slug}`;
 ---
 {study && (
-  <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${study.tint}; --case-order:${order}`}>
+  <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${project.accent ?? 'var(--surface)'}; --case-order:${order}`}>
     <div class="case-body">
       <div class="case-copy" data-reveal style="--reveal-order:calc(var(--case-order) + 1)">
         <p class="eyebrow mono">{study.label}</p>
         <h3 id={titleId}><a class="case-link" href={`/work/${project.slug}`}>{study.headline}</a></h3>
         <p class="description">{project.description}</p>
         {project.playStoreUrl && (
-          <a class="store-link" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">Play Store</a>
+          <a class="store-link" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">{labels.playStore}</a>
         )}
       </div>
 
-      {study.screenshots.length > 0 && (
-        <div class:list={['phone-stage', { 'phone-stage--single': study.screenshots.length === 1 }]} data-phone-reveal style="--reveal-order:calc(var(--case-order) + 2)">
+      {screenshots.length > 0 && (
+        <div class:list={['phone-stage', { 'phone-stage--single': screenshots.length === 1 }]} data-phone-reveal style="--reveal-order:calc(var(--case-order) + 2)">
           <div class="phone-shadow" aria-hidden="true"></div>
           <div class="phone-lift">
-            {study.screenshots.map(({ src, alt, backgroundSize = 'cover', backgroundPosition = 'center' }, index) => (
+            {screenshots.map(({ src, alt, backgroundSize = 'cover', backgroundPosition = 'center' }, index) => (
               <div class:list={['phone', index === 0 ? 'phone--front' : 'phone--back']}>
                 <div
                   class="phone-screen"

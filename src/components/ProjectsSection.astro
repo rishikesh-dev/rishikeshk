@@ -1,11 +1,11 @@
 ---
-import { caseStudyProjects, site } from '../data/site';
+import { caseStudyProjects, labels, site } from '../data/site';
 import ProjectCaseStudy from './ProjectCaseStudy.astro';
 
 const featured = caseStudyProjects.slice(0, 3);
 const featuredSlugs = new Set(featured.map(({ slug }) => slug));
 const more = site.projects
-  .filter(({ status, slug }) => status !== 'soon' && !featuredSlugs.has(slug))
+  .filter(({ status, slug }) => status === 'live' && !featuredSlugs.has(slug))
   .map((project) => {
     const workUrl = project.status === 'live' && project.caseStudy ? `/work/${project.slug}` : undefined;
     return {
@@ -13,7 +13,7 @@ const more = site.projects
       description: project.description,
       href: workUrl ?? project.playStoreUrl ?? project.githubUrl,
       external: !workUrl,
-      label: workUrl ? 'Case study' : project.playStoreUrl ? 'Play Store' : 'GitHub',
+      label: workUrl ? labels.caseStudy : project.playStoreUrl ? labels.playStore : labels.github,
     };
   })
   .filter(({ href }) => href);
@@ -22,7 +22,7 @@ const count = String(featured.length).padStart(2, '0');
 <section id="projects" class="projects shell" aria-labelledby="projects-title">
   <div class="projects-header">
     <h2 id="projects-title" class="reveal-heading" data-reveal tabindex="-1">
-      <span class="reveal-line"><span>Projects</span></span>
+      <span class="reveal-line"><span>{labels.projects}</span></span>
     </h2>
     {featured.length > 0 && (
       <p class="project-count mono" data-reveal style="--reveal-order:1" aria-label={`Project 1 of ${featured.length}`}>
@@ -36,7 +36,7 @@ const count = String(featured.length).padStart(2, '0');
 
   {more.length > 0 && (
     <div class="more-projects">
-      <h3 class="reveal-heading" data-reveal><span class="reveal-line"><span>More projects</span></span></h3>
+      <h3 class="reveal-heading" data-reveal><span class="reveal-line"><span>{labels.moreProjects}</span></span></h3>
       <ul>
         {more.map((project, index) => (
           <li data-reveal style={`--reveal-order:${index + 1}`}>
