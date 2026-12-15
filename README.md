@@ -1,29 +1,32 @@
-# Portfolio
+# Rishikesh K · Flutter Developer
 
-The Astro app builds from three JSON files in a separate content repository. The local copies in [src/content](src/content/) provide the bundled fallback. The build tries the configured GitHub branch, then a validated local cache, then the bundled snapshot. Check the build log for the source used.
+My personal portfolio. It features Journeo and my other Flutter projects, along with my skills, resume, and contact details.
 
-## Deploy content updates
+[Live portfolio](https://rishikeshk.vercel.app)
 
-1. Create the public GitHub repository `rishikesh-dev/portfolio-content`. Copy `profile.json`, `projects.json`, and `skills.json` from [src/content](src/content/) into that repository's **root** and commit them to `main`.
-2. Copy [the content push workflow](docs/content-repo-deploy.yml) into the content repository as `.github/workflows/deploy-portfolio.yml`. If the content branch differs from `main`, update both the workflow's push branch and `CONTENT_BRANCH`.
-3. In the Vercel project, open **Settings → Git → Deploy Hooks**. Create one hook targeting the portfolio **application repository's production branch** and copy its complete URL. [Vercel deploy hook documentation](https://vercel.com/docs/deploy-hooks)
-4. In **both** GitHub repositories, open **Settings → Secrets and variables → Actions → New repository secret**. Add a secret named `VERCEL_DEPLOY_HOOK` containing that same complete Vercel URL. Treat the URL like a password.
-5. In **Vercel → Project Settings → Environment Variables**, add these variables for **Production**. Include **Preview** too if preview deployments should pull the same content.
+## Local development
 
-   | Variable | Value |
-   | --- | --- |
-   | `CONTENT_REPO` | `rishikesh-dev/portfolio-content` |
-   | `CONTENT_BRANCH` | `main` |
-   | `GITHUB_TOKEN` | A fine-grained GitHub personal access token with public read-only repository access. Choose **Public Repositories (read-only)** and grant no write permissions. Public content also builds without a token, subject to GitHub's unauthenticated limits. |
+Use Node.js 22.12 or later.
 
-   Add `GITHUB_TOKEN` in Vercel so the Astro build can use it. Each GitHub workflow only needs the `VERCEL_DEPLOY_HOOK` secret. [GitHub token setup](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [Vercel environment variables](https://vercel.com/docs/environment-variables)
-6. Push the application branch containing [the daily workflow](.github/workflows/daily-rebuild.yml). It queues a rebuild daily at **02:23 UTC (07:53 IST)** once the workflow is on the application repository's default branch. To verify setup, run **Rebuild portfolio on content updates → Run workflow** in the content repository. In Vercel, confirm the deployment succeeds and the build logs report `Portfolio content source: remote`. After setup, pushing any of the three JSON files queues a deployment automatically. Allow roughly a minute for a typical build, plus any queue time. [GitHub scheduled workflow behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+```sh
+npm ci
+npm run dev
+```
 
-## Reuse this portfolio for another person
+Run `npm run build` to validate the content and generate the static site. Use `npm run preview` to review that build locally.
 
-1. Fork or clone the application repository. Create a separate public content repository and copy the three starter JSON files into its root.
-2. Edit `profile.json` for the new person's name, email, links, section copy, and canonical production URL. Edit `projects.json` in display order and set `featured` on the first project that should use the large card. Supply screenshots for that card. Edit `skills.json` for their actual packages.
-3. Copy the edited JSON files back to the application's `src/content/` as its bundled fallback. Replace `src/data/pubspec.yaml` with the real package constraints for the packages listed in `skills.json`. Replace the resume, screenshots, and social preview in `public/` and update the JSON paths, or use the correct public asset URLs. Check that the resume link points to a downloadable file.
-4. Import the application repository into Vercel as an Astro project. Repeat the deploy setup above with that person's content repository and branch. Create a **new** deploy hook for the new Vercel project and use it in both of the new repositories.
-5. With Node.js 22.12 or later, run `npm ci`, then `npm run build` in the application repository to validate the content and skills. Run `npm run preview` to inspect the generated site. For local builds pointed at the new remote, export `CONTENT_REPO` and `CONTENT_BRANCH`. Keep any token in your shell environment or Vercel secrets.
-6. Push a content edit and verify Vercel builds from the new remote repository. After changing the production domain, update `profile.json` in both the content repository and the bundled snapshot.
+## Content
+
+- `profile.json` holds my profile, links, and page metadata.
+- `projects.json` controls the featured project and the order of the project grid.
+- `skills.json` controls the package list and comments. Version constraints come from Journeo's snapshot at `src/data/pubspec.yaml`.
+
+The configured content source is `rishikesh-dev/portfolio-content` on `main`. Astro reads and validates the JSON at build time. If the remote source is unavailable or invalid, it tries the last valid cache and then the bundled [src/content](src/content/) snapshot. The build log identifies the source used.
+
+## Deployment
+
+`main` is the production branch. Use Vercel Preview deployments to review changes on other branches.
+
+- In Vercel, set `CONTENT_REPO=rishikesh-dev/portfolio-content` and `CONTENT_BRANCH=main` for the environments that should pull remote content. `GITHUB_TOKEN` is optional for public data and should have read-only access.
+- The [daily rebuild workflow](.github/workflows/daily-rebuild.yml) calls the Vercel deploy hook at 02:23 UTC (07:53 IST). Store the hook URL in the application's GitHub Actions secrets as `VERCEL_DEPLOY_HOOK`.
+- To rebuild on content edits, place the [push workflow](docs/content-repo-deploy.yml) at `.github/workflows/deploy-portfolio.yml` in the content repo and set the same Actions secret there. The three JSON files belong at that repository's root.
