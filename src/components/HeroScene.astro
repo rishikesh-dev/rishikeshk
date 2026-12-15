@@ -44,7 +44,7 @@ const platformLayers = [-20, -15, -10, -5];
 
   .platform {
     position: relative;
-    width: 73%;
+    width: 59%;
     aspect-ratio: 1;
     transform-style: preserve-3d;
     transform: rotateX(45deg) rotateZ(24deg);
@@ -123,7 +123,7 @@ const platformLayers = [-20, -15, -10, -5];
     background-color: var(--tile-top);
     color: var(--tile-ink);
     border: 1px solid #ffffff20;
-    font-size: clamp(0.875rem, 1.55vw, 1.35rem);
+    font-size: clamp(0.875rem, 1.3vw, 1.15rem);
     font-weight: 650;
     transform: translateZ(var(--tile-depth));
     transition: background-color 120ms linear, color 120ms linear;
@@ -254,7 +254,7 @@ const platformLayers = [-20, -15, -10, -5];
 
   @media (max-width: 767px) {
     .scene { max-width: 32rem; margin-inline: auto; }
-    .platform { width: 72%; }
+    .platform { width: 65%; }
   }
 </style>
 
