@@ -15,10 +15,11 @@ export type Project = {
   slug: string;
   title: string;
   description: string;
-  status: 'live' | 'soon';
+  status: 'live' | 'soon' | 'listed';
   tagline?: string;
   downloads?: string;
   playStoreUrl?: string;
+  githubUrl?: string;
   caseStudy?: CaseStudy;
 };
 
@@ -29,6 +30,7 @@ type Site = {
   selfTaught: boolean;
   location: string;
   timeZone: string;
+  timeZoneId: string;
   email: string;
   links: { github: string; linkedIn?: string };
   resumePath: string;
@@ -47,6 +49,7 @@ export const site: Site = {
   selfTaught: true,
   location: 'Kerala, India',
   timeZone: 'IST (UTC+5:30)',
+  timeZoneId: 'Asia/Kolkata',
   email: 'rishikeshk.richi@gmail.com',
   links: { github: 'https://github.com/rishikesh-dev' },
   resumePath: '/resume.pdf',
@@ -94,6 +97,20 @@ export const site: Site = {
       description: 'A BLoC inspector.',
       status: 'soon',
     },
+    {
+      slug: 'fluttership',
+      title: 'FlutterShip Pro',
+      description: 'A paid Flutter starter kit with Clean Architecture, BLoC, Firebase Auth, and RevenueCat.',
+      status: 'listed',
+      githubUrl: 'https://github.com/rishikesh-dev/fluttership',
+    },
+    {
+      slug: 'inveio',
+      title: 'Inveio',
+      description: 'An AI-powered expense management app built with Flutter.',
+      status: 'listed',
+      githubUrl: 'https://github.com/rishikesh-dev/inveio',
+    },
   ],
   meta: {
     description: 'Rishikesh K (Richi), a self-taught Flutter developer from Kerala, India. Open to remote Flutter roles.',
@@ -107,3 +124,7 @@ export const sections = [
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
 ] as const;
+
+export const toolStrip = ['Flutter', 'BLoC', 'Hive', 'RevenueCat', 'Firebase', 'fl_chart', 'go_router'] as const;
+
+export const caseStudyProjects = site.projects.filter(({ status, caseStudy }) => status === 'live' && caseStudy);

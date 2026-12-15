@@ -1,14 +1,53 @@
 ---
-import { site } from '../data/site';
+import { caseStudyProjects, site } from '../data/site';
 import ProjectCaseStudy from './ProjectCaseStudy.astro';
 
-const projects = site.projects.filter(({ status, caseStudy }) => status === 'live' && caseStudy);
+const featured = caseStudyProjects.slice(0, 3);
+const featuredSlugs = new Set(featured.map(({ slug }) => slug));
+const more = site.projects
+  .filter(({ status, slug }) => status !== 'soon' && !featuredSlugs.has(slug))
+  .map((project) => {
+    const workUrl = project.status === 'live' && project.caseStudy ? `/work/${project.slug}` : undefined;
+    return {
+      title: project.title,
+      description: project.description,
+      href: workUrl ?? project.playStoreUrl ?? project.githubUrl,
+      external: !workUrl,
+      label: workUrl ? 'Case study' : project.playStoreUrl ? 'Play Store' : 'GitHub',
+    };
+  })
+  .filter(({ href }) => href);
+const count = String(featured.length).padStart(2, '0');
 ---
 <section id="projects" class="projects shell" aria-labelledby="projects-title">
-  <h2 id="projects-title">Projects</h2>
-  <div class="case-studies">
-    {projects.map((project) => <ProjectCaseStudy project={project} />)}
+  <div class="projects-header">
+    <h2 id="projects-title">Projects</h2>
+    {featured.length > 0 && (
+      <p class="project-count mono" aria-label={`Project 1 of ${featured.length}`}>
+        <span data-project-index>01</span><span aria-hidden="true"> / </span><span>{count}</span>
+      </p>
+    )}
   </div>
+  <div class="case-studies">
+    {featured.map((project) => <ProjectCaseStudy project={project} />)}
+  </div>
+
+  {more.length > 0 && (
+    <div class="more-projects">
+      <h3>More projects</h3>
+      <ul>
+        {more.map((project) => (
+          <li>
+            <a class="project-row" href={project.href} target={project.external ? '_blank' : undefined} rel={project.external ? 'noopener noreferrer' : undefined}>
+              <span class="project-name">{project.title}</span>
+              <span class="project-description">{project.description}</span>
+              <span class="project-destination mono">{project.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 </section>
 
 <style>
@@ -18,14 +57,83 @@ const projects = site.projects.filter(({ status, caseStudy }) => status === 'liv
     border-top: 1px solid var(--line);
   }
 
+  .projects-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-block-end: clamp(1.5rem, 3.5vw, 2.75rem);
+  }
+
+  .mono { font: 0.875rem/1.45 'DejaVu Sans Mono', monospace; }
+
   h2 {
-    margin: 0 0 clamp(1.5rem, 3.5vw, 2.75rem);
+    margin: 0;
     font: 500 clamp(1.75rem, 3.25vw, 2.5rem)/1.15 'DejaVu Sans Mono', monospace;
     letter-spacing: -0.05em;
   }
 
-  .case-studies {
+  .project-count { margin: 0; color: var(--muted); white-space: nowrap; }
+  .project-count [data-project-index] { color: var(--accent); }
+  .case-studies { display: grid; gap: 24px; }
+
+  .more-projects { margin-block-start: clamp(1.75rem, 4vw, 3.5rem); }
+  .more-projects h3 { margin: 0 0 0.7rem; font-size: 1.2rem; }
+  .more-projects ul { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+
+  .project-row {
     display: grid;
-    gap: 24px;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 2.8fr) auto;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .project-name { font-weight: 650; }
+  .project-description { color: var(--muted); font-size: 0.925rem; line-height: 1.5; }
+  .project-destination { color: var(--accent); }
+  .project-row:hover .project-name { text-decoration: underline; }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-row { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
+    .project-row:hover { transform: translateY(-3px); }
+  }
+
+  @media (max-width: 767px) {
+    .project-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .project-description { grid-column: 1 / -1; grid-row: 2; }
+    .project-destination { grid-column: 2; grid-row: 1; }
   }
 </style>
+
+<script>
+  const section = document.getElementById('projects');
+  const cards = Array.from(section?.querySelectorAll('[data-project-card]') ?? []);
+  const counter = section?.querySelector<HTMLElement>('[data-project-index]');
+
+  if (counter && cards.length > 1) {
+    let pending = false;
+    const update = () => {
+      pending = false;
+      const readingLine = innerHeight * 0.45;
+      const current = Math.max(0, cards.findLastIndex((card) => card.getBoundingClientRect().top <= readingLine)) + 1;
+      counter.textContent = String(current).padStart(2, '0');
+      counter.parentElement?.setAttribute('aria-label', `Project ${current} of ${cards.length}`);
+    };
+
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+</script>

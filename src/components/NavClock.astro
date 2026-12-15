@@ -1,0 +1,61 @@
+---
+import { site } from '../data/site';
+---
+<span class="nav-clock" aria-label="Local time in India" data-time-zone={site.timeZoneId}>
+  <time></time><span>IST</span>
+</span>
+
+<style>
+  .nav-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding-inline-start: clamp(0.65rem, 1.8vw, 1.35rem);
+    border-inline-start: 1px solid var(--line);
+    color: var(--muted);
+    font: 0.875rem/1.4 'DejaVu Sans Mono', monospace;
+    white-space: nowrap;
+  }
+
+  time { min-width: 5ch; color: var(--text); }
+
+  @media (max-width: 520px) {
+    :global(.site-header) { position: relative; }
+    .nav-clock {
+      position: absolute;
+      inset: 0.65rem 0 auto auto;
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+  }
+</style>
+
+<script>
+  const clock = document.querySelector<HTMLElement>('.nav-clock');
+  const time = clock?.querySelector('time');
+
+  if (clock && time) {
+    const formatter = new Intl.DateTimeFormat('en-IN', {
+      timeZone: clock.dataset.timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    let timer: number;
+
+    const update = () => {
+      const now = new Date();
+      const localTime = formatter.format(now);
+      time.textContent = localTime;
+      time.dateTime = localTime;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(update, 60_000 - now.getTime() % 60_000);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) update();
+    });
+    update();
+  }
+</script>

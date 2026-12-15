@@ -2,6 +2,8 @@
 import { sections, site } from '../data/site';
 import HeroScene from '../components/HeroScene.astro';
 import ProjectsSection from '../components/ProjectsSection.astro';
+import NavClock from '../components/NavClock.astro';
+import ToolStrip from '../components/ToolStrip.astro';
 import '../styles/global.css';
 
 const title = `${site.name} · ${site.role}`;
@@ -35,6 +37,7 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
       <a class="wordmark" href="#top">{site.name.toUpperCase()}</a>
       <nav aria-label="Main">
         {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+        <NavClock />
       </nav>
     </header>
     <main>
@@ -52,6 +55,7 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
       </section>
 
       <ProjectsSection />
+      <ToolStrip />
 
       <div class="section-links shell">
         <section id="about">

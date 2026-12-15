@@ -1,0 +1,63 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { caseStudyProjects } from '../../data/site';
+import '../../styles/global.css';
+
+export const getStaticPaths = (() => caseStudyProjects.map((project) => ({
+  params: { slug: project.slug },
+  props: { project },
+}))) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const canonical = new URL(`/work/${project.slug}`, Astro.site);
+const sections = ['The problem', 'What I built', 'The stack', 'Result'];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{project.title} · Case study</title>
+    <meta name="description" content={project.description} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <main class="work shell">
+      <a class="back" href="/#projects">Back to projects</a>
+      <h1>{project.title}</h1>
+      <p class="summary">{project.description}</p>
+      {sections.map((section) => (
+        <section>
+          <h2>{section}</h2>
+          <p>[PLACEHOLDER]</p>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style>
+  .work { max-width: 48rem; padding-block: clamp(2rem, 6vw, 5rem); }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--accent);
+  }
+
+  .work h1 { margin: 1.25rem 0 0.75rem; }
+  .summary { color: var(--muted); line-height: 1.6; }
+
+  section {
+    margin-block: 1rem;
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: var(--surface);
+  }
+
+  section h2 { margin: 0 0 0.55rem; }
+  section p { margin: 0; color: var(--muted); font-family: 'DejaVu Sans Mono', monospace; }
+</style>
