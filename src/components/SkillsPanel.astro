@@ -1,0 +1,302 @@
+---
+import { skills } from '../data/skills';
+import StackPanel from './StackPanel.astro';
+import ToolStrip from './ToolStrip.astro';
+import TypingText from './TypingText.astro';
+
+const hasDependencies = skills.dependencies.length > 0;
+---
+<StackPanel id="skills">
+  <div class="skills-layout" data-skills-layout>
+    <div class="skills-copy">
+      <p class="skills-label">{skills.label}</p>
+      <h2 tabindex="-1">{skills.headline}</h2>
+      <p class="skills-description">{skills.description}</p>
+    </div>
+
+    <div class="editor-area" data-editor-area>
+      <div class="editor-entry" data-editor-entry>
+        <div class="editor" data-editor role="region" aria-label="pubspec.yaml">
+          <div class="editor-header">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="editor-tab">pubspec.yaml</span>
+          </div>
+
+          <div class="editor-source">
+            <div class="source-lines">
+              <code class="source-line" data-editor-line>
+                <span class="syntax-key"><TypingText text="dependencies" /></span><span data-line-tail>:{hasDependencies ? '' : ' {}'}</span>
+              </code>
+              {skills.dependencies.map(({ name, version, comment }) => (
+                <code class="source-line package-line" data-editor-line tabindex="0">
+                  <span class="syntax-key"><TypingText text={`  ${name}`} /></span><span data-line-tail>: {version}</span>
+                  <span class="syntax-comment" data-line-comment>  # {comment}</span>
+                </code>
+              ))}
+            </div>
+          </div>
+
+          <div class="editor-terminal">
+            <code class="source-line command" data-editor-command><TypingText text="$ flutter pub get" /></code>
+            {hasDependencies && (
+              <p class="editor-result" data-editor-result><span data-editor-dot aria-hidden="true"></span><span aria-hidden="true">✓</span> Got dependencies!</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="skills-tools"><ToolStrip /></div>
+</StackPanel>
+
+<style>
+  :global(#skills) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: clamp(1rem, 3svh, 2.5rem);
+    block-size: 100svh;
+    min-block-size: 0;
+    padding-block: clamp(1.25rem, 4svh, 3.25rem);
+  }
+
+  .skills-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .skills-copy, .editor-area { min-inline-size: 0; }
+
+  .skills-copy .skills-label {
+    margin: 0 0 1rem;
+    color: var(--muted);
+    font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
+  }
+
+  h2 {
+    max-inline-size: 10ch;
+    margin: 0;
+    font: 530 clamp(3rem, 7.1vw, 7.4rem)/0.93 Newsreader, serif;
+    letter-spacing: -0.07em;
+  }
+
+  .skills-copy .skills-description {
+    margin: clamp(1rem, 2.4vw, 1.65rem) 0 0;
+    font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+  }
+
+  .editor-area {
+    justify-self: end;
+    width: min(100%, 44rem);
+    perspective: 1200px;
+  }
+
+  .editor-area, .editor-entry, .editor { transform-style: preserve-3d; }
+
+  .editor {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--text);
+    font: clamp(0.77rem, 1.13vw, 0.96rem)/1.52 'DejaVu Sans Mono', monospace;
+  }
+
+  .editor-header {
+    display: flex;
+    align-items: center;
+    min-block-size: 3.2rem;
+    gap: 1rem;
+    padding-inline: 1.05rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .window-dots { display: flex; gap: 0.28rem; }
+  .window-dots i { inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: var(--line); }
+
+  .editor-tab {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    background: var(--background);
+  }
+
+  .editor-source {
+    min-block-size: clamp(8.5rem, 20svh, 13rem);
+    padding: clamp(0.85rem, 2vw, 1.4rem);
+    overflow-x: auto;
+  }
+
+  .source-lines { inline-size: max-content; min-inline-size: 100%; }
+  .source-line { display: block; min-block-size: 1.75em; white-space: pre; font: inherit; }
+  .package-line { margin-inline: -0.35rem; padding-inline: 0.35rem; border-radius: 0.25rem; }
+  .package-line:is(:hover, :focus-visible) { background: #42a5f515; }
+  .syntax-key { color: var(--accent); }
+  .syntax-comment { color: var(--muted); }
+
+  .editor-terminal {
+    min-block-size: 3.2rem;
+    border-top: 1px solid var(--line);
+    padding: 0.8rem clamp(0.85rem, 2vw, 1.4rem);
+  }
+
+  .editor .editor-result { margin: 0; color: var(--accent); font: inherit; }
+  [data-editor-dot] { display: inline-block; inline-size: 0.45em; block-size: 0.45em; border-radius: 50%; background: var(--accent); }
+  .skills-tools :global(.tool-strip) { width: 100%; }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    [data-editor-pending] .editor-entry { transform: translateY(26px) rotateX(8deg); }
+    [data-editor-pending] :is(:global([data-typed-character]), [data-line-tail], [data-line-comment], [data-editor-result]) { opacity: 0; }
+  }
+
+  @media (width < 768px), (prefers-reduced-motion: reduce) {
+    .skills-layout {
+      width: min(100%, 44rem);
+      justify-self: center;
+      grid-template-columns: 1fr;
+      align-content: center;
+    }
+
+    h2 { font-size: clamp(2.55rem, 12vw, 4.2rem); }
+    /* Clear the visual pose immediately if the preference changes mid-spring. */
+    .editor, .editor-entry { transform: none !important; }
+    .skills-tools :global(.tool-track) { display: block; width: auto; animation: none; }
+    .skills-tools :global(.tool-track ul) { min-width: 0; flex-wrap: wrap; justify-content: center; }
+    .skills-tools :global(.tool-track .tool-copy) { display: none; }
+  }
+</style>
+
+<script>
+  import { animate, cancelFrame, frame, springValue, styleEffect } from 'motion';
+
+  const section = document.getElementById('skills');
+  const layout = section?.querySelector<HTMLElement>('[data-skills-layout]');
+  const area = section?.querySelector<HTMLElement>('[data-editor-area]');
+  const entry = section?.querySelector<HTMLElement>('[data-editor-entry]');
+  const editor = section?.querySelector<HTMLElement>('[data-editor]');
+  const motion = matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
+  const pointer = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const ease = [0.2, 0.9, 0.3, 1.05] as const;
+
+  if (section && layout && area && entry && editor) {
+    const controls: ReturnType<typeof animate>[] = [];
+    let played = false;
+    let stopTilt: (() => void) | undefined;
+
+    function typeLine(line: Element, delay: number) {
+      const characters = Array.from(line.querySelectorAll<HTMLElement>('[data-typed-character]'));
+      characters.forEach((character, index) => {
+        controls.push(animate(character, { opacity: [0, 1] }, {
+          delay: delay + 0.035 * index, duration: 0.001, ease: 'linear',
+        }));
+      });
+
+      const next = delay + 0.035 * characters.length;
+      const tail = line.querySelector<HTMLElement>('[data-line-tail]');
+      const comment = line.querySelector<HTMLElement>('[data-line-comment]');
+      if (tail) controls.push(animate(tail, { opacity: [0, 1] }, { delay: next, duration: 0.11 }));
+      if (comment) controls.push(animate(comment, { opacity: [0, 1] }, { delay: next + 0.07, duration: 0.18 }));
+      return next + (comment ? 0.22 : 0.12);
+    }
+
+    const observer = new IntersectionObserver(([intersection]) => {
+      if (!intersection.isIntersecting || played || !motion.matches) return;
+      played = true;
+      observer.disconnect();
+      delete layout.dataset.editorPending;
+      layout.dataset.editorPlayed = '';
+
+      controls.push(animate(entry, {
+        transform: ['translateY(26px) rotateX(8deg)', 'translateY(0) rotateX(0)'],
+      }, { duration: 0.6, ease }));
+
+      let delay = 0.5;
+      for (const line of editor.querySelectorAll('[data-editor-line]')) delay = typeLine(line, delay);
+      const command = editor.querySelector('[data-editor-command]');
+      if (command) delay = typeLine(command, delay + 0.16);
+      const result = editor.querySelector<HTMLElement>('[data-editor-result]');
+      const dot = result?.querySelector<HTMLElement>('[data-editor-dot]');
+      if (result) controls.push(animate(result, { opacity: [0, 1] }, { delay, duration: 0.2 }));
+      if (dot) controls.push(animate(dot, { transform: ['scale(1)', 'scale(1.5)', 'scale(1)'] }, { delay: delay + 0.2, duration: 0.3 }));
+    }, { threshold: 0.6 });
+
+    function stopIntro() {
+      observer.disconnect();
+      for (const control of controls.splice(0)) control.cancel();
+    }
+
+    function clearTilt() {
+      stopTilt?.();
+      stopTilt = undefined;
+    }
+
+    function syncTilt() {
+      clearTilt();
+      if (!pointer.matches) return;
+      const input = new AbortController();
+      const spring = { stiffness: 175, damping: 26 };
+      const x = springValue(0, spring);
+      const y = springValue(0, spring);
+      const unbind = styleEffect(editor, { rotateX: x, rotateY: y });
+      let point: { x: number; y: number } | undefined;
+
+      const update = () => {
+        if (!point) {
+          x.set(0);
+          y.set(0);
+          return;
+        }
+        const rect = area.getBoundingClientRect();
+        const across = (point.x - rect.left) * 2 / rect.width - 1;
+        const down = (point.y - rect.top) * 2 / rect.height - 1;
+        const radius = Math.max(1, Math.hypot(across, down));
+        x.set(4 * down / radius);
+        y.set(-4 * across / radius);
+      };
+
+      area.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        point = { x: event.clientX, y: event.clientY };
+        frame.read(update);
+      }, { signal: input.signal, passive: true });
+
+      area.addEventListener('pointerleave', () => {
+        point = undefined;
+        frame.read(update);
+      }, { signal: input.signal });
+
+      stopTilt = () => {
+        input.abort();
+        cancelFrame(update);
+        unbind();
+        x.destroy();
+        y.destroy();
+        editor.style.removeProperty('transform');
+      };
+    }
+
+    if (motion.matches) {
+      layout.dataset.editorPending = '';
+      observer.observe(section);
+    }
+
+    motion.addEventListener('change', ({ matches }) => {
+      if (matches) return;
+      stopIntro();
+      delete layout.dataset.editorPending;
+      delete layout.dataset.editorPlayed;
+    });
+    pointer.addEventListener('change', syncTilt);
+    window.addEventListener('pagehide', () => {
+      stopIntro();
+      clearTilt();
+    });
+    window.addEventListener('pageshow', ({ persisted }) => {
+      if (!persisted) return;
+      if (!played && motion.matches && layout.hasAttribute('data-editor-pending')) observer.observe(section);
+      syncTilt();
+    });
+    syncTilt();
+  }
+</script>

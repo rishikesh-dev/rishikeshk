@@ -1,0 +1,12 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+<span class="typing-text">{Array.from(text, (character) => <span data-typed-character>{character}</span>)}</span>
+
+<style>
+  .typing-text { white-space: pre; }
+</style>
