@@ -17,7 +17,7 @@ const titleId = `case-study-${project.slug}`;
       <div class="case-copy" data-reveal style="--reveal-order:calc(var(--case-order) + 1)">
         <p class="eyebrow mono">{study.label}</p>
         <h3 id={titleId}><a class="case-link" href={`/work/${project.slug}`}>{study.headline}</a></h3>
-        <p class="description">{project.description}</p>
+        {project.description && <p class="description">{project.description}</p>}
         {project.playStoreUrl && (
           <a class="store-link" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">{labels.playStore}</a>
         )}
@@ -186,11 +186,6 @@ const titleId = `case-study-${project.slug}`;
   }
 
   .proof-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.65rem 1rem;
     padding: 0.8rem 1.25rem;
     border: 1px solid #f2f2f225;
     border-radius: 999px;
@@ -198,16 +193,18 @@ const titleId = `case-study-${project.slug}`;
   }
 
   .proof-points {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.45rem clamp(1rem, 3vw, 2.65rem);
+    gap: 0.5rem;
+    text-align: center;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .proof-points li { white-space: nowrap; }
+  .proof-points li { min-width: 0; }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .phone-lift { transition: transform 300ms var(--lift-ease); }

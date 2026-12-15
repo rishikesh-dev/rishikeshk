@@ -13,6 +13,9 @@
   const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-panel]'));
   const markers = Array.from(document.querySelectorAll<HTMLElement>('[data-snap-point]'));
   const markersById = new Map(markers.map((marker) => [marker.dataset.snapPoint, marker]));
+  const projectsPanel = document.querySelector<HTMLElement>('[data-projects-layer]');
+  const projectsMarker = markersById.get('projects');
+  let removeProjectsSnap: (() => void) | undefined;
   const scrollKeys = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab', 'F3']);
   const thresholdPercent = 7;
   const easeOut = (progress: number) => 1 - (1 - progress) ** 3;
@@ -23,11 +26,24 @@
 
   const fitObserver = new ResizeObserver(fitPanels);
 
+  function syncProjectsSnap() {
+    if (!snap || !projectsPanel || !projectsMarker) return;
+    const fits = projectsPanel.offsetHeight <= innerHeight + 1;
+    if (fits && !removeProjectsSnap) {
+      removeProjectsSnap = snap.addElements([projectsMarker], { align: 'start', ignoreSticky: false, ignoreTransform: true });
+    } else if (!fits && removeProjectsSnap) {
+      pauseSnap();
+      removeProjectsSnap();
+      removeProjectsSnap = undefined;
+    }
+  }
+
   function fitPanels() {
     for (const panel of panels) {
       // A pinned panel taller than the scrollport would hide its lower content.
       panel.toggleAttribute('data-sticky', panel.offsetHeight <= innerHeight + 1);
     }
+    syncProjectsSnap();
   }
 
   function observePanels() {
@@ -60,6 +76,7 @@
     const limit = lenis.limit;
     // Give quiet wheel input room to leave a point, including the start of a tall panel.
     const leavingPoint = markers.some((marker) => {
+      if (marker === projectsMarker && !removeProjectsSnap) return false;
       const start = Math.min(limit, marker.getBoundingClientRect().top + scrollY);
       const distance = (position - start) * Math.sign(delta);
       return distance >= -1 && distance < radius;
@@ -74,6 +91,7 @@
     snap?.stop();
     snap?.destroy();
     snap = undefined;
+    removeProjectsSnap = undefined;
     lastFlick = -Infinity;
   }
 
@@ -121,6 +139,7 @@
       distanceThreshold: `${thresholdPercent}%`,
       onSnapComplete: ({ value }) => {
         const marker = markers.find((point) =>
+          (point !== projectsMarker || removeProjectsSnap) &&
           Math.abs(point.getBoundingClientRect().top + scrollY - value) <= 2,
         );
         const id = marker?.dataset.snapPoint;
@@ -129,7 +148,8 @@
         if (location.hash !== hash) history.replaceState(history.state, '', hash);
       },
     });
-    snap.addElements(markers, { align: 'start', ignoreSticky: false, ignoreTransform: true });
+    snap.addElements(markers.filter((marker) => marker !== projectsMarker), { align: 'start', ignoreSticky: false, ignoreTransform: true });
+    syncProjectsSnap();
     snap.stop();
   }
 

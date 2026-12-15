@@ -1,141 +1,190 @@
 ---
 import { caseStudyProjects, labels, site } from '../data/site';
+import { loadPortfolioRepositories, updatedLabel } from '../lib/github';
 import ProjectCaseStudy from './ProjectCaseStudy.astro';
 
 const featured = caseStudyProjects.slice(0, 3);
-const featuredSlugs = new Set(featured.map(({ slug }) => slug));
-const more = site.projects
-  .filter(({ status, slug }) => status === 'live' && !featuredSlugs.has(slug))
-  .map((project) => {
-    const workUrl = project.status === 'live' && project.caseStudy ? `/work/${project.slug}` : undefined;
-    return {
-      title: project.title,
-      description: project.description,
-      href: workUrl ?? project.playStoreUrl ?? project.githubUrl,
-      external: !workUrl,
-      label: workUrl ? labels.caseStudy : project.playStoreUrl ? labels.playStore : labels.github,
-    };
-  })
-  .filter(({ href }) => href);
-const count = String(featured.length).padStart(2, '0');
+const repoName = (project: (typeof site.projects)[number]) =>
+  (project.githubUrl?.split('/').at(-1) ?? project.slug).toLowerCase();
+const excluded = new Set([
+  ...featured.map(repoName),
+  ...site.projects.filter(({ status }) => status === 'soon').map(repoName),
+]);
+const owner = new URL(site.links.github).pathname.replace(/^\/|\/$/g, '');
+const now = Date.now();
+const repositories = await loadPortfolioRepositories(owner);
+const projects = repositories.filter(({ name }) => !excluded.has(name.toLowerCase())).map((repo) => {
+  const curated = site.projects.find((project) => repoName(project) === repo.name.toLowerCase());
+  const dart = repo.language?.toLowerCase() === 'dart';
+  const flutter = dart || repo.topics.some((topic) => topic.toLowerCase() === 'flutter');
+  return {
+    ...repo,
+    dart,
+    flutter,
+    title: curated?.title ?? repo.name,
+    description: curated?.description ?? repo.description,
+    updated: updatedLabel(repo.pushedAt, now),
+  };
+});
+const allRepos = new URL(site.links.github);
+allRepos.searchParams.set('tab', 'repositories');
 ---
 <section id="projects" class="projects shell" aria-labelledby="projects-title">
   <div class="projects-header">
     <h2 id="projects-title" class="reveal-heading" data-reveal tabindex="-1">
       <span class="reveal-line"><span>{labels.projects}</span></span>
     </h2>
-    {featured.length > 0 && (
-      <p class="project-count mono" data-reveal style="--reveal-order:1" aria-label={`Project 1 of ${featured.length}`}>
-        <span data-project-index>01</span><span aria-hidden="true"> / </span><span>{count}</span>
-      </p>
-    )}
   </div>
   <div class="case-studies">
     {featured.map((project, index) => <ProjectCaseStudy project={project} order={index} />)}
   </div>
 
-  {more.length > 0 && (
-    <div class="more-projects">
-      <h3 class="reveal-heading" data-reveal><span class="reveal-line"><span>{labels.moreProjects}</span></span></h3>
-      <ul>
-        {more.map((project, index) => (
-          <li data-reveal style={`--reveal-order:${index + 1}`}>
-            <a class="project-row" href={project.href} target={project.external ? '_blank' : undefined} rel={project.external ? 'noopener noreferrer' : undefined}>
-              <span class="project-name">{project.title}</span>
-              <span class="project-description">{project.description}</span>
-              <span class="project-destination mono">{project.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )}
+  <div class="more-projects" data-more-projects>
+    <h3>{labels.moreProjects}</h3>
+    {projects.length > 6 && (
+      <div class="filters" role="group" aria-label="Filter projects" data-project-filters>
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="flutter" aria-pressed="false">Flutter</button>
+        <button type="button" data-filter="other" aria-pressed="false">Other</button>
+      </div>
+    )}
+    <ul class="project-grid">
+      {projects.map((project, index) => (
+        <li class:list={['project-tile', { dart: project.dart }]} data-project-kind={project.flutter ? 'flutter' : 'other'}
+            style={`--entry-order: ${Math.min(index, 6)}`}>
+          <div class="card-content">
+            <div class="card-meta">
+              {project.language && <span class="language">{project.language}</span>}
+              {project.updated && <span class="updated">{project.updated}</span>}
+            </div>
+            <h4><a class="card-target" href={project.url} target="_blank" rel="noopener noreferrer">{project.title}</a></h4>
+            {project.description && <p>{project.description}</p>}
+            <div class="card-actions">
+              <a class="action" href={project.url} target="_blank" rel="noopener noreferrer">{labels.github}</a>
+              {project.homepage && <a class="action" href={project.homepage} target="_blank" rel="noopener noreferrer">Live</a>}
+              {project.stars >= 5 && <span class="stars" aria-label={`${project.stars} stars`}>★ {project.stars}</span>}
+            </div>
+          </div>
+        </li>
+      ))}
+      <li class="project-tile" style={`--entry-order: ${Math.min(projects.length, 6)}`}>
+        <div class="card-content see-all">
+          <a class="card-target" href={allRepos.href} target="_blank" rel="noopener noreferrer">See all on GitHub →</a>
+        </div>
+      </li>
+    </ul>
+  </div>
 </section>
 
 <style>
-  .projects {
-    scroll-margin-block-start: 1rem;
-    padding-block: clamp(2.5rem, 5vw, 4.5rem);
-    border-top: 1px solid var(--line);
-  }
-
-  .projects-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    margin-block-end: clamp(1.5rem, 3.5vw, 2.75rem);
-  }
-
-  .mono { font: 0.875rem/1.45 'DejaVu Sans Mono', monospace; }
-
-  h2 {
-    margin: 0;
-    font: 500 clamp(1.75rem, 3.25vw, 2.5rem)/1.15 'DejaVu Sans Mono', monospace;
-    letter-spacing: -0.05em;
-  }
-
-  .project-count { margin: 0; color: var(--muted); white-space: nowrap; }
-  .project-count [data-project-index] { color: var(--accent); }
+  .projects { scroll-margin-block-start: 1rem; padding-block: clamp(2.5rem, 5vw, 4.5rem); border-top: 1px solid var(--line); }
+  .projects-header { margin-block-end: clamp(1.5rem, 3.5vw, 2.75rem); }
+  h2 { margin: 0; font: 500 clamp(1.75rem, 3.25vw, 2.5rem)/1.15 'DejaVu Sans Mono', monospace; letter-spacing: -0.05em; }
   .case-studies { display: grid; gap: 24px; }
-
   .more-projects { margin-block-start: clamp(1.75rem, 4vw, 3.5rem); }
-  .more-projects h3 { margin: 0 0 0.7rem; font-size: 1.2rem; }
-  .more-projects ul { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-
-  .project-row {
-    display: grid;
-    grid-template-columns: minmax(8rem, 1fr) minmax(0, 2.8fr) auto;
-    align-items: center;
-    gap: 0.25rem 1rem;
-    padding: 0.8rem 1rem;
+  h3 { margin: 0 0 1rem; font-size: 1.2rem; }
+  .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+  .project-tile { display: grid; min-width: 0; --language-color: var(--muted); }
+  .project-tile[hidden] { display: none; }
+  .project-tile.dart { --language-color: var(--accent); }
+  .card-content {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    min-height: 8rem;
+    padding: 24px;
     border: 1px solid var(--line);
-    border-radius: 0.7rem;
+    border-top-color: var(--language-color);
+    border-radius: 20px;
     background: var(--surface);
+  }
+  .card-content::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 12px 26px #0008;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; color: var(--muted); }
+  .card-meta, .stars { font: .75rem/1.5 'DejaVu Sans Mono', monospace; }
+  .language { display: inline-flex; align-items: center; gap: .5em; }
+  .language::before { content: ''; border-radius: 50%; inline-size: .5em; block-size: .5em; background: var(--language-color); }
+  .updated { margin-inline-start: auto; }
+  h4 { margin: 0; font: 530 28px/1.05 Newsreader, serif; overflow-wrap: anywhere; }
+  .card-target { color: var(--text); text-decoration: none; }
+  .card-target::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .card-target:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 20px; }
+  .card-content p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    color: var(--muted);
+    font-size: .925rem;
+    line-height: 1.5;
+  }
+  .card-actions, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  .card-actions { margin-top: auto; }
+  .filters { margin-bottom: 1rem; }
+  .action, .filters button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 .8rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: var(--background);
     color: var(--text);
+    font: inherit;
     text-decoration: none;
+    cursor: pointer;
   }
+  .filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .stars { margin-inline-start: auto; color: var(--muted); }
+  .see-all { justify-content: center; }
+  .see-all a { color: var(--accent); font: .9rem/1.5 'DejaVu Sans Mono', monospace; }
 
-  .project-name { font-weight: 650; }
-  .project-description { color: var(--muted); font-size: 0.925rem; line-height: 1.5; }
-  .project-destination { color: var(--accent); }
-  .project-row:hover .project-name { text-decoration: underline; }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .project-row { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
-    .project-row:hover { transform: translateY(-3px); }
-  }
-
-  @media (max-width: 767px) {
-    .project-row { grid-template-columns: minmax(0, 1fr) auto; }
-    .project-description { grid-column: 1 / -1; grid-row: 2; }
-    .project-destination { grid-column: 2; grid-row: 1; }
+  @media (width < 768px) { .project-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .card-content { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
+    .card-content::before { transition: opacity 300ms cubic-bezier(.2, .9, .3, 1.1); }
+    .card-content:is(:hover, :focus-within) { transform: translateY(-6px); }
+    .card-content:is(:hover, :focus-within)::before { opacity: 1; }
+    [data-project-grid-entered] .project-tile { animation: project-rise 700ms cubic-bezier(.2, .9, .3, 1.1) calc(80ms * var(--entry-order)) backwards; }
+    .project-tile:focus-within { animation: none; }
+    @keyframes project-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   }
 </style>
 
 <script>
-  const section = document.getElementById('projects');
-  const cards = Array.from(section?.querySelectorAll('[data-project-card]') ?? []);
-  const counter = section?.querySelector<HTMLElement>('[data-project-index]');
+  const projects = document.querySelector('[data-more-projects]');
+  if (projects) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      projects.setAttribute('data-project-grid-entered', '');
+      observer.disconnect();
+    });
+    observer.observe(projects);
 
-  if (counter && cards.length > 1) {
-    let pending = false;
-    const update = () => {
-      pending = false;
-      const readingLine = innerHeight * 0.45;
-      const current = Math.max(0, cards.findLastIndex((card) => card.getBoundingClientRect().top <= readingLine)) + 1;
-      counter.textContent = String(current).padStart(2, '0');
-      counter.parentElement?.setAttribute('aria-label', `Project ${current} of ${cards.length}`);
-    };
-
-    const schedule = () => {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(update);
-    };
-
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    update();
+    const controls = projects.querySelector('[data-project-filters]');
+    const filters = [...(controls?.querySelectorAll<HTMLButtonElement>('button[data-filter]') ?? [])];
+    const cards = projects.querySelectorAll<HTMLElement>('[data-project-kind]');
+    for (const filter of filters) {
+      filter.addEventListener('click', () => {
+        projects.removeAttribute('data-project-grid-entered');
+        for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
+        for (const card of cards) {
+          card.hidden = filter.dataset.filter !== 'all' && card.dataset.projectKind !== filter.dataset.filter;
+        }
+      });
+    }
   }
 </script>
