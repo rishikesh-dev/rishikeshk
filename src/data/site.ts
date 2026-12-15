@@ -30,6 +30,10 @@ export type Project = {
 const name = 'Rishikesh K';
 const role = 'Flutter developer';
 const location = 'Kerala, India';
+const receiptStack = ['BLoC', 'Hive', 'RevenueCat', 'Firebase', 'fl_chart', 'GoRouter'] as const;
+const [stateManagement, ...appTools] = receiptStack;
+const stack = [stateManagement, 'Clean Architecture', ...appTools] as const;
+const publishedPackage = 'revenuecat_bloc';
 const timezoneLabel = 'IST';
 const timezone = `${timezoneLabel} (UTC+5:30)`;
 const availability = 'Open to remote Flutter roles';
@@ -89,7 +93,9 @@ export const site = {
   timezone,
   timezoneLabel,
   timeZoneId: 'Asia/Kolkata',
-  email: 'rishikeshdeveloperrichi@gmail.com',
+  email: 'rishikeshk.richi@gmail.com',
+  stack,
+  publishedPackage,
   links,
   availability,
   hero: {
@@ -106,8 +112,8 @@ export const site = {
       lines: [
         '1x Self-taught Flutter developer',
         '1x App live on Google Play (Journeo) ... 500+ downloads',
-        '1x Package on pub.dev (revenuecat_bloc)',
-        'Stack: BLoC, Hive, RevenueCat, Firebase, fl_chart, GoRouter',
+        `1x Package on pub.dev (${publishedPackage})`,
+        `Stack: ${receiptStack.join(', ')}`,
       ],
       total: 'TOTAL: real products, real users.',
       stamp: 'OPEN TO REMOTE ROLES',
