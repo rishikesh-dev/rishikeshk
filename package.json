@@ -12,6 +12,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "6.4.8"
+    "astro": "6.4.8",
+    "motion": "^15.0.2"
   }
 }

@@ -1,0 +1,127 @@
+---
+import ProjectsSection from './ProjectsSection.astro';
+---
+<div class="hero-overlap" data-hero-overlap>
+  <div class="hero-pin" data-hero-pin>
+    <div class="hero-scale" data-hero-scale><slot /></div>
+    <div class="hero-dim" data-hero-dim aria-hidden="true"></div>
+  </div>
+
+  <div class="projects-layer">
+    <span class="overlap-edge" data-overlap-edge aria-hidden="true"></span>
+    <ProjectsSection />
+  </div>
+</div>
+
+<style>
+  .hero-pin { position: relative; }
+
+  .hero-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--background);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .projects-layer {
+    position: relative;
+    z-index: 2;
+    background: var(--background);
+  }
+
+  .overlap-edge {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-pin {
+      position: sticky;
+      top: 0;
+      z-index: 0;
+    }
+
+    .hero-scale { transform-origin: center 37%; }
+  }
+
+  @media (width < 768px) {
+    .hero-dim { background-color: color-mix(in srgb, var(--background) 65%, transparent); }
+  }
+</style>
+
+<script>
+  import { animate, scroll } from 'motion';
+
+  const story = document.querySelector<HTMLElement>('[data-hero-overlap]');
+  const scale = story?.querySelector<HTMLElement>('[data-hero-scale]');
+  const dim = story?.querySelector<HTMLElement>('[data-hero-dim]');
+  const edge = story?.querySelector<HTMLElement>('[data-overlap-edge]');
+  const tiles = Array.from(story?.querySelectorAll<HTMLElement>('portfolio-scene .tile') ?? []);
+
+  if (scale && dim && edge) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop = matchMedia('(min-width: 768px)');
+    const options = { duration: 1, ease: 'linear', autoplay: false } as const;
+    let dimming: ReturnType<typeof animate> | undefined;
+    let scaling: ReturnType<typeof animate> | undefined;
+    let sinking: ReturnType<typeof animate> | undefined;
+    let stopTracking: (() => void) | undefined;
+    let progress = 0;
+
+    const applyProgress = (value: number) => {
+      progress = value;
+      dimming ??= animate(dim, { opacity: [0, 0.6] }, options);
+      dimming.time = value;
+
+      if (desktop.matches) {
+        scaling ??= animate(scale, { transform: ['scale(1)', 'scale(0.92)'] }, options);
+        if (tiles.length) sinking ??= animate(tiles, { translate: ['0px 0px 0px', '0px 0px -6px'] }, options);
+      }
+
+      if (scaling) scaling.time = desktop.matches ? value : 0;
+      if (sinking) sinking.time = desktop.matches ? value : 0;
+    };
+
+    const stop = () => {
+      stopTracking?.();
+      stopTracking = undefined;
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (reduced.matches) return;
+      if (entry.isIntersecting) {
+        stopTracking ??= scroll(applyProgress, { target: edge, offset: ['start end', 'start start'] });
+      } else {
+        stop();
+        applyProgress(entry.boundingClientRect.bottom <= 0 ? 1 : 0);
+      }
+    });
+
+    const syncMotionPreference = () => {
+      observer.disconnect();
+      stop();
+      if (reduced.matches) {
+        for (const animation of [dimming, scaling, sinking]) {
+          if (animation) animation.time = 0;
+        }
+      } else {
+        observer.observe(edge);
+      }
+    };
+
+    desktop.addEventListener('change', () => {
+      if (!reduced.matches && dimming) applyProgress(progress);
+    });
+    reduced.addEventListener('change', syncMotionPreference);
+    window.addEventListener('pagehide', () => {
+      observer.disconnect();
+      stop();
+    });
+    window.addEventListener('pageshow', syncMotionPreference);
+    syncMotionPreference();
+  }
+</script>

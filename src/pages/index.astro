@@ -1,7 +1,7 @@
 ---
 import { site } from '../data/site';
 import HeroScene from '../components/HeroScene.astro';
-import ProjectsSection from '../components/ProjectsSection.astro';
+import HeroOverlap from '../components/HeroOverlap.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import PageMotion from '../components/PageMotion.astro';
 import ToolStrip from '../components/ToolStrip.astro';
@@ -37,20 +37,20 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
     <PageMotion />
     <SiteHeader />
     <main>
-      <section class="hero shell" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="availability">{site.availability}</p>
-          <h1 id="hero-title">{site.hero.headline} <em>{site.hero.emphasis}</em></h1>
-          <p class="hero-description">{site.hero.description}</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#projects">View projects</a>
-            <a class="button" href={site.resumePath} download>Download resume</a>
+      <HeroOverlap>
+        <section class="hero shell" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <p class="availability">{site.availability}</p>
+            <h1 id="hero-title">{site.hero.headline} <em>{site.hero.emphasis}</em></h1>
+            <p class="hero-description">{site.hero.description}</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#projects">View projects</a>
+              <a class="button" href={site.resumePath} download>Download resume</a>
+            </div>
           </div>
-        </div>
-        <HeroScene />
-      </section>
-
-      <ProjectsSection />
+          <HeroScene />
+        </section>
+      </HeroOverlap>
       <ToolStrip />
 
       <div class="section-links shell">
