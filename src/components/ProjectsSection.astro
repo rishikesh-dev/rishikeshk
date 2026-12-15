@@ -18,27 +18,24 @@ const { featured, projects, allRepos } = Astro.props.view;
 
   <div class="more-projects" data-more-projects>
     <h3>{labels.moreProjects}</h3>
-    {projects.length > 6 && (
-      <div class="filters" role="group" aria-label="Filter projects" data-project-filters>
-        <button type="button" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" data-filter="flutter" aria-pressed="false">Flutter</button>
-        <button type="button" data-filter="other" aria-pressed="false">Other</button>
-      </div>
-    )}
     <ul class="project-grid">
       {projects.map((project, index) => (
-        <li class:list={['project-tile', { dart: project.dart }]} data-project-kind={project.flutter ? 'flutter' : 'other'}
+        <li class:list={['project-tile', { dart: project.dart }]}
             style={`--entry-order: ${Math.min(index, 6)}`}>
           <div class="card-content">
             <div class="card-meta">
               {project.language && <span class="language">{project.language}</span>}
               {project.updated && <span class="updated">{project.updated}</span>}
             </div>
-            <h4><a class="card-target" href={project.url} target="_blank" rel="noopener noreferrer">{project.title}</a></h4>
+            <h4>
+              {project.href
+                ? <a class="card-target" href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a>
+                : project.title}
+            </h4>
             {project.description && <p>{project.description}</p>}
             <div class="card-actions">
-              <a class="action" href={project.url} target="_blank" rel="noopener noreferrer">{labels.github}</a>
-              {project.homepage && <a class="action" href={project.homepage} target="_blank" rel="noopener noreferrer">Live</a>}
+              {project.github && <a class="action" href={project.github} target="_blank" rel="noopener noreferrer">{labels.github}</a>}
+              {project.liveUrl && <a class="action" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Live</a>}
               {project.stars >= 5 && <span class="stars" aria-label={`${project.stars} stars`}>★ {project.stars}</span>}
             </div>
           </div>
@@ -106,10 +103,9 @@ const { featured, projects, allRepos } = Astro.props.view;
     font-size: .925rem;
     line-height: 1.5;
   }
-  .card-actions, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+  .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
   .card-actions { margin-top: auto; }
-  .filters { margin-bottom: 1rem; }
-  .action, .filters button {
+  .action {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -124,7 +120,6 @@ const { featured, projects, allRepos } = Astro.props.view;
     text-decoration: none;
     cursor: pointer;
   }
-  .filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
   .stars { margin-inline-start: auto; color: var(--muted); }
   .see-all { justify-content: center; }
   .see-all a { color: var(--accent); font: .9rem/1.5 'DejaVu Sans Mono', monospace; }
@@ -151,17 +146,5 @@ const { featured, projects, allRepos } = Astro.props.view;
     });
     observer.observe(projects);
 
-    const controls = projects.querySelector('[data-project-filters]');
-    const filters = [...(controls?.querySelectorAll<HTMLButtonElement>('button[data-filter]') ?? [])];
-    const cards = projects.querySelectorAll<HTMLElement>('[data-project-kind]');
-    for (const filter of filters) {
-      filter.addEventListener('click', () => {
-        projects.removeAttribute('data-project-grid-entered');
-        for (const button of filters) button.setAttribute('aria-pressed', String(button === filter));
-        for (const card of cards) {
-          card.hidden = filter.dataset.filter !== 'all' && card.dataset.projectKind !== filter.dataset.filter;
-        }
-      });
-    }
   }
 </script>

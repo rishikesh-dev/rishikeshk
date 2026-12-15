@@ -1,38 +1,47 @@
 import type { Content } from './content-schema';
-import { loadPortfolioRepositories, updatedLabel } from './github';
+import { loadRepositoryMetadata, updatedLabel } from './github';
 
-type Project = Content['projects'][number];
+function visibleProjects(projects: Content['projects']) {
+  const seen = new Set<string>();
+  return projects.filter(({ slug, hidden }) => {
+    if (hidden || seen.has(slug)) return false;
+    seen.add(slug);
+    return true;
+  });
+}
 
 export function featuredProjects(projects: Content['projects']) {
-  const project = projects.find((entry) => !entry.hidden && entry.featured);
-  return project ? [project] : [];
+  const candidate = visibleProjects(projects).find(({ featured }) => featured);
+  return candidate?.screenshots?.length ? [candidate] : [];
 }
 
 export async function projectsView(content: Content) {
-  const featured = featuredProjects(content.projects);
-  const repoName = (project: Project) => (project.repo?.split('/').at(-1) ?? project.slug).toLowerCase();
-  const excluded = new Set([
-    ...featured.map(repoName),
-    ...content.projects.filter(({ hidden }) => hidden).map(repoName),
-  ]);
+  const visible = visibleProjects(content.projects);
+  const featured = featuredProjects(visible);
+  const requestedFeatured = visible.find(({ featured }) => featured);
+  if (requestedFeatured && !featured.length) {
+    console.warn(`Projects content: ${requestedFeatured.slug} is featured but has no screenshots; rendering as a grid card.`);
+  }
+
   const allRepos = new URL(content.profile.links.github);
-  const owner = allRepos.pathname.replace(/^\/|\/$/g, '');
+  allRepos.searchParams.set('tab', 'repositories');
+  const grid = visible.filter(({ slug }) => slug !== featured[0]?.slug).slice(0, 6);
+  const repos = [...featured, ...grid].flatMap(({ repo }) => repo ? [repo] : []);
+  const metadata = await loadRepositoryMetadata(repos);
   const now = Date.now();
-  const repositories = await loadPortfolioRepositories(owner);
-  const projects = repositories.filter(({ name }) => !excluded.has(name.toLowerCase())).map((repo) => {
-    const curated = content.projects.find((project) => repoName(project) === repo.name.toLowerCase());
-    const dart = repo.language?.toLowerCase() === 'dart';
+
+  const projects = grid.map((project) => {
+    const repo = project.repo ? metadata.get(project.repo.toLowerCase()) : undefined;
     return {
-      ...repo,
-      dart,
-      flutter: dart || repo.topics.some((topic) => topic.toLowerCase() === 'flutter'),
-      title: curated?.title ?? repo.name,
-      description: curated?.description ?? repo.description,
-      updated: updatedLabel(repo.pushedAt, now),
+      ...project,
+      dart: repo?.language?.toLowerCase() === 'dart',
+      language: repo?.language,
+      github: repo?.html_url,
+      href: repo?.html_url ?? project.liveUrl ?? project.playStoreUrl,
+      stars: repo?.stargazers_count ?? 0,
+      updated: updatedLabel(repo?.pushed_at, now),
     };
   });
-
-  allRepos.searchParams.set('tab', 'repositories');
   return { featured, projects, allRepos: allRepos.href };
 }
 
