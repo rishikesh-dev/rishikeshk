@@ -1,0 +1,235 @@
+---
+import { site } from '../data/site';
+
+const featured = site.projects.find(({ slug }) => slug === 'journeo');
+const upcoming = site.projects.find(({ slug }) => slug === 'flowlens');
+---
+<section id="projects" class="projects shell" aria-labelledby="projects-title">
+  <div class="projects-content" data-projects-content>
+    <h2 id="projects-title">Projects</h2>
+
+    {featured && (
+      <article class="project-card featured" aria-labelledby="journeo-title">
+        <div class="featured-copy">
+          <h3 id="journeo-title">{featured.title}</h3>
+          <p>{featured.description}</p>
+          <div class="featured-details">
+            {featured.playStoreUrl && (
+              <a class="store-link" href={featured.playStoreUrl} target="_blank" rel="noopener noreferrer">
+                Play Store
+              </a>
+            )}
+            {featured.downloads && <span class="download-count mono">{featured.downloads}</span>}
+          </div>
+        </div>
+        {featured.screenshot && (
+          <div class="featured-media">
+            <img {...featured.screenshot} loading="lazy" decoding="async" />
+          </div>
+        )}
+      </article>
+    )}
+
+    {upcoming && (
+      <article class="project-card upcoming" aria-labelledby="flowlens-title">
+        <div>
+          <h3 id="flowlens-title">{upcoming.title}</h3>
+          <p>{upcoming.description}</p>
+        </div>
+        <span class="status mono">Coming soon</span>
+      </article>
+    )}
+
+    {site.moreProjects.length > 0 && (
+      <div class="more">
+        <h3 class="mono">More</h3>
+        <ul>
+          {site.moreProjects.map((project) => (
+            <li>
+              <a class="project-card more-link" href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                <span>{project.title}</span>
+                <span class="mono">GitHub</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .projects {
+    scroll-margin-block-start: 1rem;
+    padding-block: clamp(2.5rem, 7vw, 6rem);
+    border-top: 1px solid var(--line);
+  }
+
+  h2, h3, p { margin: 0; }
+
+  h2 {
+    margin-block-end: clamp(1.25rem, 3vw, 2rem);
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.064em;
+  }
+
+  h3 { letter-spacing: -0.04em; }
+
+  p {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .mono {
+    font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
+  }
+
+  .project-card {
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+  }
+
+  .featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: stretch;
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .featured-copy {
+    align-self: center;
+    padding: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .featured h3 {
+    font-size: clamp(2.4rem, 5vw, 4.65rem);
+    line-height: 1.05;
+    margin-block-end: 0.6rem;
+  }
+
+  .featured-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .store-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border-radius: 0.55rem;
+    color: var(--background);
+    background: var(--accent);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .store-link:hover { text-decoration: underline; }
+
+  .download-count { color: var(--text); }
+
+  .featured-media {
+    display: grid;
+    place-items: stretch center;
+    min-block-size: 19rem;
+    border-radius: 0.6rem;
+    background: var(--background);
+    border: 1px solid #262730;
+  }
+
+  .featured-media img {
+    display: block;
+    width: min(100%, 22rem);
+    height: 100%;
+    max-height: 21rem;
+    object-fit: cover;
+    object-position: center 69%;
+    clip-path: inset(0 11% round 0.4rem);
+  }
+
+  .upcoming {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-start: 0.875rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .upcoming h3 { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+  .status { color: var(--accent); }
+
+  .more { margin-block-start: clamp(1.5rem, 4vw, 2.75rem); }
+  .more h3 { color: var(--muted); letter-spacing: normal; }
+
+  .more ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 0.65rem 0 0;
+    gap: 0.75rem;
+  }
+
+  .more-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    padding: 0.85rem 1rem;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 650;
+  }
+
+  .more-link .mono { color: var(--muted); }
+  .more-link:hover .mono, .more-link:focus-visible .mono { color: var(--accent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .projects-content[data-revealed] {
+      animation: reveal-projects 320ms ease-out both;
+    }
+
+    @keyframes reveal-projects {
+      from { opacity: 0.5; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-card { transition: transform 170ms ease-in; }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .featured, .more ul { grid-template-columns: 1fr; }
+    .featured-media { min-block-size: 0; }
+    .featured-media img { height: 15rem; }
+  }
+</style>
+
+<script>
+  const content = document.querySelector<HTMLElement>('[data-projects-content]');
+
+  if (content && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      content.dataset.revealed = '';
+      observer.disconnect();
+    }, { threshold: 0.08 });
+    observer.observe(content);
+  }
+</script>

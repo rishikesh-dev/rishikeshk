@@ -1,9 +1,9 @@
 ---
 import { sections, site } from '../data/site';
 import HeroScene from '../components/HeroScene.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
 import '../styles/global.css';
 
-const liveProjects = site.projects.filter(({ status }) => status === 'live');
 const title = `${site.name} · ${site.role}`;
 const canonical = new URL('/', Astro.site);
 const socialImage = new URL(site.meta.socialImagePath, canonical);
@@ -51,17 +51,9 @@ const socialImage = new URL(site.meta.socialImagePath, canonical);
         <HeroScene />
       </section>
 
+      <ProjectsSection />
+
       <div class="section-links shell">
-        <section id="projects">
-          <h2>Projects</h2>
-          {liveProjects.map((project) => (
-            <article>
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              {project.playStoreUrl && <a href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">Play Store</a>}
-            </article>
-          ))}
-        </section>
         <section id="about">
           <h2>About</h2>
           <p>{site.selfTaught && 'Self-taught '}{site.role} from {site.location}.</p>

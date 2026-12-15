@@ -6,6 +6,7 @@ export type Project = {
   tagline?: string;
   downloads?: string;
   playStoreUrl?: string;
+  screenshot?: { src: string; alt: string; width: number; height: number };
 };
 
 type Site = {
@@ -23,6 +24,7 @@ type Site = {
   stack: readonly string[];
   packages: readonly string[];
   projects: readonly Project[];
+  moreProjects: readonly { title: string; githubUrl: string }[];
   meta: { description: string; socialImagePath: string };
 };
 
@@ -53,6 +55,12 @@ export const site: Site = {
       tagline: 'No account. No cloud. Just you.',
       downloads: '500+ downloads',
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.rishikeshk.journeo',
+      screenshot: {
+        src: '/images/journeo.png',
+        alt: 'Journeo dashboard showing a daily insight and a weekly mood chart.',
+        width: 800,
+        height: 1731,
+      },
     },
     {
       slug: 'flowlens',
@@ -60,6 +68,10 @@ export const site: Site = {
       description: 'A BLoC inspector.',
       status: 'soon',
     },
+  ],
+  moreProjects: [
+    { title: 'FlutterShip Pro', githubUrl: 'https://github.com/rishikesh-dev/fluttership' },
+    { title: 'Inveio', githubUrl: 'https://github.com/rishikesh-dev/inveio' },
   ],
   meta: {
     description: 'Rishikesh K (Richi), a self-taught Flutter developer from Kerala, India. Open to remote Flutter roles.',
