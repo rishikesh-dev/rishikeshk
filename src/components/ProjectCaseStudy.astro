@@ -1,0 +1,259 @@
+---
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const study = project.caseStudy;
+const titleId = `case-study-${project.slug}`;
+---
+{study && (
+  <article class="case-study" aria-labelledby={titleId} style={`--case-tint:${study.tint}`}>
+    <div class="case-body">
+      <div class="case-copy" data-case-copy>
+        <p class="eyebrow mono">{study.label}</p>
+        <h3 id={titleId}>{study.headline}</h3>
+        <p class="description">{project.description}</p>
+        {project.playStoreUrl && (
+          <a class="store-link" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">Play Store</a>
+        )}
+      </div>
+
+      {study.screenshots.length > 0 && (
+        <div class:list={['phone-stage', { 'phone-stage--single': study.screenshots.length === 1 }]}>
+          <div class="phone-shadow" aria-hidden="true"></div>
+          <div class="phone-lift">
+            {study.screenshots.map(({ src, alt, backgroundSize = 'cover', backgroundPosition = 'center' }, index) => (
+              <div class:list={['phone', index === 0 ? 'phone--front' : 'phone--back']}>
+                <div
+                  class="phone-screen"
+                  role="img"
+                  aria-label={alt}
+                  style={`--screen-image:url('${src}'); --screen-size:${backgroundSize}; --screen-position:${backgroundPosition}`}
+                ></div>
+                <span class="phone-notch" aria-hidden="true"></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    {(project.downloads || study.proof.length > 0 || project.playStoreUrl) && (
+      <div class="proof-bar">
+        <ul class="proof-points mono">
+          {project.downloads && <li>{project.downloads}</li>}
+          {study.proof.map((point) => <li>{point}</li>)}
+        </ul>
+        {project.playStoreUrl && (
+          <a class="store-link store-link--small" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">Play Store</a>
+        )}
+      </div>
+    )}
+  </article>
+)}
+<style>
+  .case-study {
+    --lift-ease: cubic-bezier(.2, .9, .3, 1.1);
+    --card-padding: clamp(1.25rem, 4vw, 3.5rem);
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    padding: var(--card-padding);
+    border: 1px solid #f2f2f227;
+    border-radius: 28px;
+    background-color: var(--case-tint);
+  }
+
+  .case-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .mono { font: 0.875rem/1.5 'DejaVu Sans Mono', monospace; }
+
+  .eyebrow { margin: 0 0 0.8rem; color: var(--muted); }
+
+  h3 {
+    max-inline-size: 12ch;
+    margin: 0;
+    font-size: clamp(2.5rem, 5.1vw, 5.25rem);
+    line-height: 0.99;
+    letter-spacing: -0.065em;
+    text-wrap: balance;
+  }
+
+  .description {
+    margin: 1rem 0 1.5rem;
+    color: var(--text);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.6;
+  }
+
+  .store-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding-inline: 1.05rem;
+    border-radius: 0.55rem;
+    color: var(--background);
+    background: var(--accent);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .store-link:hover { text-decoration: underline; }
+
+  .phone-stage {
+    display: grid;
+    width: min(100%, 28rem);
+    justify-self: center;
+    grid-template-areas: 'scene';
+    perspective: 1050px;
+    transform-style: preserve-3d;
+    padding: 0.65rem 0.35rem 1rem;
+  }
+
+  .phone-lift {
+    grid-area: scene;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto;
+    align-items: center;
+    transform-style: preserve-3d;
+  }
+
+  .phone {
+    position: relative;
+    grid-row: 1;
+    padding: 0.36rem;
+    border: 1px solid #565264;
+    border-radius: 1.45rem;
+    background: var(--surface);
+    transform-style: preserve-3d;
+  }
+
+  .phone--front {
+    grid-column: 1 / 8;
+    transform: translate3d(0, 0.55rem, 10px) rotateY(-12deg) rotateX(6deg) rotateZ(-5deg);
+  }
+
+  .phone--back {
+    grid-column: 6 / 13;
+    transform: translate3d(0, -0.55rem, -25px) rotateY(-16deg) rotateX(6deg) rotateZ(7deg);
+  }
+
+  .phone-stage--single .phone--front { grid-column: 4 / 10; }
+
+  .phone-screen {
+    aspect-ratio: 620 / 1120;
+    border-radius: 1.1rem;
+    background-color: var(--surface);
+    background-image: var(--screen-image);
+    background-repeat: no-repeat;
+    background-size: var(--screen-size);
+    background-position: var(--screen-position);
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 0.36rem;
+    left: 50%;
+    width: 29%;
+    height: 0.58rem;
+    border-radius: 0 0 0.42rem 0.42rem;
+    background: var(--surface);
+    transform: translateX(-50%);
+  }
+
+  .phone-shadow {
+    grid-area: scene;
+    place-self: end center;
+    margin-block-end: 0.1rem;
+    width: 82%;
+    height: 0.25rem;
+    border-radius: 50%;
+    box-shadow: 0 0.45rem 1.4rem 0.42rem #0009;
+    transform: rotateX(55deg) translateZ(-8px);
+    pointer-events: none;
+  }
+
+  .proof-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.35rem 0.45rem 0.35rem 1.25rem;
+    border: 1px solid #f2f2f225;
+    border-radius: 999px;
+    background: #0b0b0f65;
+  }
+
+  .proof-points {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem clamp(1rem, 3vw, 2.65rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .proof-points li { white-space: nowrap; }
+
+  .store-link--small {
+    padding-inline: 0.9rem;
+    border: 1px solid #f2f2f23b;
+    border-radius: 999px;
+    color: var(--text);
+    background: var(--surface);
+    font-size: 0.875rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .case-copy[data-revealed] { animation: reveal-copy 320ms ease-out both; }
+
+    @keyframes reveal-copy {
+      from { opacity: 0.5; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .phone-lift { transition: transform 300ms var(--lift-ease); }
+    .phone-shadow {
+      transition: transform 300ms var(--lift-ease), box-shadow 300ms var(--lift-ease);
+    }
+
+    .case-study:hover .phone-lift { transform: translate3d(0, -16px, 16px); }
+    .case-study:hover .phone-shadow {
+      box-shadow: 0 0.55rem 1.9rem 0.5rem #000a;
+      transform: rotateX(55deg) translateZ(-8px) scale(1.1);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .case-body { grid-template-columns: 1fr; }
+    .phone-stage { width: min(100%, 22rem); }
+    .proof-bar { border-radius: 1.4rem; padding: 0.75rem; }
+  }
+</style>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        (entry.target as HTMLElement).dataset.revealed = '';
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.08 });
+
+    for (const copy of document.querySelectorAll('[data-case-copy]')) observer.observe(copy);
+  }
+</script>

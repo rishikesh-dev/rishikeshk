@@ -1,3 +1,16 @@
+export type CaseStudy = {
+  label: string;
+  headline: string;
+  tint: string;
+  proof: readonly string[];
+  screenshots: readonly {
+    src: string;
+    alt: string;
+    backgroundSize?: string;
+    backgroundPosition?: string;
+  }[];
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -6,7 +19,7 @@ export type Project = {
   tagline?: string;
   downloads?: string;
   playStoreUrl?: string;
-  screenshot?: { src: string; alt: string; width: number; height: number };
+  caseStudy?: CaseStudy;
 };
 
 type Site = {
@@ -49,16 +62,30 @@ export const site: Site = {
     {
       slug: 'journeo',
       title: 'Journeo',
-      description: 'A private offline diary and mood tracker.',
+      description: 'Private offline diary & mood tracker. No account. No cloud.',
       status: 'live',
       tagline: 'No account. No cloud. Just you.',
       downloads: '500+ downloads',
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.rishikeshk.journeo',
-      screenshot: {
-        src: '/images/journeo.png',
-        alt: 'Journeo dashboard showing a daily insight and a weekly mood chart.',
-        width: 800,
-        height: 1731,
+      caseStudy: {
+        label: 'Featured app',
+        headline: 'Your mood, your story.',
+        tint: '#211a34',
+        proof: ['Offline-first', 'No account needed'],
+        screenshots: [
+          {
+            src: '/images/journeo.png',
+            alt: 'Journeo dashboard showing a daily insight and a weekly mood chart.',
+            backgroundSize: '129% auto',
+            backgroundPosition: 'center 96%',
+          },
+          {
+            src: '/images/journeo-analytics.png',
+            alt: 'Journeo analytics showing a seven-day mood trend.',
+            backgroundSize: '129% auto',
+            backgroundPosition: 'center 96%',
+          },
+        ],
       },
     },
     {

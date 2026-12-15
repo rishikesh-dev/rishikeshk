@@ -1,41 +1,14 @@
 ---
 import { site } from '../data/site';
+import ProjectCaseStudy from './ProjectCaseStudy.astro';
 
-const featured = site.projects.find(({ slug }) => slug === 'journeo');
-const screenshot = featured?.screenshot;
+const projects = site.projects.filter(({ status, caseStudy }) => status === 'live' && caseStudy);
 ---
 <section id="projects" class="projects shell" aria-labelledby="projects-title">
-  <h2 id="projects-title" class="mono">Projects</h2>
-
-  {featured && (
-    <article class="featured" aria-labelledby="journeo-title">
-      <div class="featured-copy">
-        <p class="eyebrow mono">01 / Featured</p>
-        <h3 id="journeo-title">{featured.title}</h3>
-        <p class="description">{featured.description}</p>
-        <div class="featured-details">
-          {featured.playStoreUrl && (
-            <a class="store-link" href={featured.playStoreUrl} target="_blank" rel="noopener noreferrer">
-              Play Store
-            </a>
-          )}
-          {featured.downloads && <span class="download-count mono">{featured.downloads}</span>}
-        </div>
-      </div>
-
-      {screenshot && (
-        <div class="phone-stage">
-          <div class="phone-shadow" aria-hidden="true"></div>
-          <div class="phone-position">
-            <div class="phone">
-              <div class="phone-screen" role="img" aria-label={screenshot.alt} style={`--screen-image:url('${screenshot.src}')`}></div>
-              <span class="phone-notch" aria-hidden="true"></span>
-            </div>
-          </div>
-        </div>
-      )}
-    </article>
-  )}
+  <h2 id="projects-title">Projects</h2>
+  <div class="case-studies">
+    {projects.map((project) => <ProjectCaseStudy project={project} />)}
+  </div>
 </section>
 
 <style>
@@ -45,167 +18,14 @@ const screenshot = featured?.screenshot;
     border-top: 1px solid var(--line);
   }
 
-  h2, h3, p { margin: 0; }
-
-  .mono { font-family: 'DejaVu Sans Mono', monospace; }
-
   h2 {
-    font-size: clamp(1.75rem, 3.25vw, 2.5rem);
-    line-height: 1.15;
-    font-weight: 500;
+    margin: 0 0 clamp(1.5rem, 3.5vw, 2.75rem);
+    font: 500 clamp(1.75rem, 3.25vw, 2.5rem)/1.15 'DejaVu Sans Mono', monospace;
     letter-spacing: -0.05em;
   }
 
-  .featured {
+  .case-studies {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: center;
-    gap: clamp(2rem, 6vw, 6rem);
-    padding-block: clamp(2rem, 4vw, 4rem) 1rem;
-  }
-
-  .eyebrow, .download-count {
-    font-size: 0.875rem;
-    line-height: 1.5;
-  }
-
-  .eyebrow { color: var(--accent); }
-
-  h3 {
-    margin-block: 0.65rem 0.65rem;
-    font-size: clamp(3rem, 5.75vw, 5.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.064em;
-  }
-
-  .description {
-    color: var(--muted);
-    font-size: clamp(1rem, 1.45vw, 1.15rem);
-    line-height: 1.6;
-  }
-
-  .featured-details {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.25rem;
-    margin-block-start: 1.5rem;
-  }
-
-  .store-link {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    padding-inline: 1rem;
-    border-radius: 0.55rem;
-    color: var(--background);
-    background: var(--accent);
-    font-weight: 650;
-    text-decoration: none;
-  }
-
-  .store-link:hover { text-decoration: underline; }
-
-  .phone-stage {
-    display: grid;
-    place-items: center;
-    perspective: 950px;
-    transform-style: preserve-3d;
-    position: relative;
-    padding-block: 0.5rem 1.65rem;
-  }
-
-  .phone-position {
-    width: clamp(11rem, 20vw, 15.25rem);
-    transform-style: preserve-3d;
-  }
-
-  .phone {
-    position: relative;
-    padding: 0.42rem;
-    border: 1px solid var(--line);
-    border-radius: 1.65rem;
-    background: var(--surface);
-    transform: rotateY(-12deg) rotateX(6deg);
-    transform-style: preserve-3d;
-  }
-
-  .phone-screen {
-    aspect-ratio: 620 / 1120;
-    border-radius: 1.25rem;
-    background-color: var(--surface);
-    /* The store image is 800px wide with the app screen centered inside it. */
-    background-image: var(--screen-image);
-    background-repeat: no-repeat;
-    background-size: 129% auto;
-    background-position: center 96%;
-  }
-
-  .phone-notch {
-    position: absolute;
-    top: 0.42rem;
-    left: 50%;
-    width: 30%;
-    height: 0.65rem;
-    border-radius: 0 0 0.48rem 0.48rem;
-    background: var(--surface);
-    transform: translateX(-50%);
-  }
-
-  .phone-shadow {
-    position: absolute;
-    bottom: 0.85rem;
-    width: min(48%, 14rem);
-    height: 0.2rem;
-    border-radius: 50%;
-    box-shadow: 0 0.38rem 1.35rem 0.3rem #0009;
-    transform: rotateX(58deg) translateZ(-8px);
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .projects[data-revealed] h2,
-    .projects[data-revealed] .featured-copy {
-      animation: reveal-copy 320ms ease-out both;
-    }
-
-    @keyframes reveal-copy {
-      from { opacity: 0.5; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .phone-position { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
-    .phone-shadow {
-      transition: box-shadow 300ms cubic-bezier(.2, .9, .3, 1.1),
-        transform 300ms cubic-bezier(.2, .9, .3, 1.1);
-    }
-
-    .featured:hover .phone-position { transform: translate3d(0, -16px, 16px); }
-    .featured:hover .phone-shadow {
-      box-shadow: 0 0.5rem 1.9rem 0.38rem #000a;
-      transform: rotateX(58deg) translateZ(-8px) scale(1.1);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .featured {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+    gap: 24px;
   }
 </style>
-
-<script>
-  const section = document.getElementById('projects');
-
-  if (section && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      section.dataset.revealed = '';
-      observer.disconnect();
-    }, { threshold: 0.08 });
-    observer.observe(section);
-  }
-</script>
