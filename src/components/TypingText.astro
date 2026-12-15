@@ -5,8 +5,23 @@ interface Props {
 
 const { text } = Astro.props;
 ---
-<span class="typing-text">{Array.from(text, (character) => <span data-typed-character>{character}</span>)}</span>
+<span class="typing-text">{text}<span class="typing-mask" data-typing-mask={Array.from(text).length} aria-hidden="true"></span></span>
 
 <style>
-  .typing-text { white-space: pre; }
+  .typing-text {
+    display: inline-block;
+    position: relative;
+    overflow: clip;
+    vertical-align: top;
+    white-space: pre;
+  }
+
+  .typing-mask {
+    position: absolute;
+    inset: 0;
+    background: var(--typing-background, var(--surface));
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
 </style>

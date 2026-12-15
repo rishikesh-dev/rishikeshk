@@ -131,7 +131,10 @@ const hasDependencies = skills.dependencies.length > 0;
   .source-lines { inline-size: max-content; min-inline-size: 100%; }
   .source-line { display: block; min-block-size: 1.75em; white-space: pre; font: inherit; }
   .package-line { margin-inline: -0.35rem; padding-inline: 0.35rem; border-radius: 0.25rem; }
-  .package-line:is(:hover, :focus-visible) { background: #42a5f515; }
+  .package-line:is(:hover, :focus-visible) {
+    --typing-background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    background: var(--typing-background);
+  }
   .syntax-key { color: var(--accent); }
   .syntax-comment { color: var(--muted); }
 
@@ -147,7 +150,8 @@ const hasDependencies = skills.dependencies.length > 0;
 
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     [data-editor-pending] .editor-entry { transform: translateY(26px) rotateX(8deg); }
-    [data-editor-pending] :is(:global([data-typed-character]), [data-line-tail], [data-line-comment], [data-editor-result]) { opacity: 0; }
+    [data-editor-pending] :global([data-typing-mask]) { transform: scaleX(1); }
+    [data-editor-pending] :is([data-line-tail], [data-line-comment], [data-editor-result]) { opacity: 0; }
   }
 
   @media (width < 768px), (prefers-reduced-motion: reduce) {
@@ -168,7 +172,7 @@ const hasDependencies = skills.dependencies.length > 0;
 </style>
 
 <script>
-  import { animate, cancelFrame, frame, springValue, styleEffect } from 'motion';
+  import { animate, cancelFrame, frame, springValue, steps, styleEffect } from 'motion';
 
   const section = document.getElementById('skills');
   const layout = section?.querySelector<HTMLElement>('[data-skills-layout]');
@@ -185,14 +189,16 @@ const hasDependencies = skills.dependencies.length > 0;
     let stopTilt: (() => void) | undefined;
 
     function typeLine(line: Element, delay: number) {
-      const characters = Array.from(line.querySelectorAll<HTMLElement>('[data-typed-character]'));
-      characters.forEach((character, index) => {
-        controls.push(animate(character, { opacity: [0, 1] }, {
-          delay: delay + 0.035 * index, duration: 0.001, ease: 'linear',
+      const mask = line.querySelector<HTMLElement>('[data-typing-mask]');
+      const characters = Number(mask?.dataset.typingMask) || 0;
+      const duration = 0.035 * characters;
+      if (mask && characters) {
+        controls.push(animate(mask, { transform: ['scaleX(1)', 'scaleX(0)'] }, {
+          delay, duration, ease: steps(characters, 'end'),
         }));
-      });
+      }
 
-      const next = delay + 0.035 * characters.length;
+      const next = delay + duration;
       const tail = line.querySelector<HTMLElement>('[data-line-tail]');
       const comment = line.querySelector<HTMLElement>('[data-line-comment]');
       if (tail) controls.push(animate(tail, { opacity: [0, 1] }, { delay: next, duration: 0.11 }));
