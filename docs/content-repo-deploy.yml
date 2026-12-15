@@ -1,0 +1,27 @@
+name: Rebuild portfolio on content updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - profile.json
+      - projects.json
+      - skills.json
+      - .github/workflows/deploy-portfolio.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the Vercel deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo 'Set the VERCEL_DEPLOY_HOOK repository secret.'
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 20 --output /dev/null --request POST "$VERCEL_DEPLOY_HOOK"
