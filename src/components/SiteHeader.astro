@@ -118,7 +118,8 @@ import { sections, site } from '../data/site';
         destination = null;
         if (location.hash !== `#${section.id}`) history.pushState(null, '', `#${section.id}`);
         section.querySelector('h2')?.focus({ preventScroll: true });
-        section.scrollIntoView();
+        const marker = document.querySelector(`[data-snap-point="${CSS.escape(section.id)}"]`);
+        (marker ?? section).scrollIntoView();
       } else if (mobile.matches) {
         trigger.focus({ preventScroll: true });
       }

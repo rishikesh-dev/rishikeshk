@@ -10,7 +10,6 @@ export const getStaticPaths = (() => caseStudyProjects.map((project) => ({
 
 const { project } = Astro.props;
 const canonical = new URL(`/work/${project.slug}`, Astro.site);
-const sections = ['The problem', 'What I built', 'The stack', 'Result'];
 ---
 <!doctype html>
 <html lang="en">
@@ -27,12 +26,6 @@ const sections = ['The problem', 'What I built', 'The stack', 'Result'];
       <a class="back" href="/#projects">Back to projects</a>
       <h1>{project.title}</h1>
       <p class="summary">{project.description}</p>
-      {sections.map((section) => (
-        <section>
-          <h2>{section}</h2>
-          <p>[PLACEHOLDER]</p>
-        </section>
-      ))}
     </main>
   </body>
 </html>
@@ -50,14 +43,4 @@ const sections = ['The problem', 'What I built', 'The stack', 'Result'];
   .work h1 { margin: 1.25rem 0 0.75rem; }
   .summary { color: var(--muted); line-height: 1.6; }
 
-  section {
-    margin-block: 1rem;
-    padding: clamp(1rem, 3vw, 1.6rem);
-    border: 1px solid var(--line);
-    border-radius: 0.8rem;
-    background: var(--surface);
-  }
-
-  section h2 { margin: 0 0 0.55rem; }
-  section p { margin: 0; color: var(--muted); font-family: 'DejaVu Sans Mono', monospace; }
 </style>

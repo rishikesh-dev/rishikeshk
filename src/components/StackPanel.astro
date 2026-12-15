@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+<div class="stack-point" data-snap-point={id} aria-hidden="true"></div>
+<div class="stack-panel section-links" data-stack-panel>
+  <slot name="before" />
+  <section id={id} class="shell">
+    <slot />
+  </section>
+</div>
+
+<style>
+  .stack-point { height: 1px; margin-block-end: -1px; }
+
+  .stack-panel {
+    position: relative;
+    z-index: 3;
+    min-height: 100svh;
+    background: var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stack-panel[data-sticky] {
+      position: sticky;
+      top: 0;
+    }
+  }
+</style>

@@ -28,6 +28,7 @@ type Site = {
   nickname: string;
   role: string;
   selfTaught: boolean;
+  aboutStatement: string;
   location: string;
   timeZone: string;
   email: string;
@@ -46,6 +47,7 @@ export const site: Site = {
   nickname: 'Richi',
   role: 'Flutter developer',
   selfTaught: true,
+  aboutStatement: 'I build apps the way I want to use them: fast, simple and made to last.',
   location: 'Kerala, India',
   timeZone: 'IST (UTC+5:30)',
   email: 'rishikeshk.richi@gmail.com',

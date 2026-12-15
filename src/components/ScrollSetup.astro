@@ -4,12 +4,36 @@
 
 <script>
   import Lenis from 'lenis';
+  import Snap from 'lenis/snap';
 
   const supportsSmoothWheel = matchMedia(
     '(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
   );
+  const supportsSnap = matchMedia('(min-width: 1024px)');
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-panel]'));
+  const markers = Array.from(document.querySelectorAll<HTMLElement>('[data-snap-point]'));
+  const markersById = new Map(markers.map((marker) => [marker.dataset.snapPoint, marker]));
+  const scrollKeys = new Set([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Tab', 'F3']);
+  const thresholdPercent = 7;
+  const easeOut = (progress: number) => 1 - (1 - progress) ** 3;
   let lenis: Lenis | undefined;
+  let snap: Snap | undefined;
   let frame: number | undefined;
+  let lastFlick = -Infinity;
+
+  const fitObserver = new ResizeObserver(fitPanels);
+
+  function fitPanels() {
+    for (const panel of panels) {
+      // A pinned panel taller than the scrollport would hide its lower content.
+      panel.toggleAttribute('data-sticky', panel.offsetHeight <= innerHeight + 1);
+    }
+  }
+
+  function observePanels() {
+    for (const panel of panels) fitObserver.observe(panel);
+    fitPanels();
+  }
 
   function tick(now: number) {
     if (!lenis) return;
@@ -17,7 +41,44 @@
     frame = requestAnimationFrame(tick);
   }
 
+  function pauseSnap() {
+    snap?.stop();
+    if (lenis?.userData?.initiator === 'snap' && lenis.isScrolling === 'smooth') lenis.reset();
+  }
+
+  function updateSnapForWheel(delta: number, event: Event) {
+    if (!lenis || !snap) return;
+    if (!(event instanceof WheelEvent) || event.ctrlKey || event.metaKey || delta === 0) {
+      pauseSnap();
+      return;
+    }
+
+    const now = performance.now();
+    const radius = innerHeight * thresholdPercent / 100;
+    if (Math.abs(delta) > radius) lastFlick = now;
+    const position = lenis.targetScroll;
+    const limit = lenis.limit;
+    // Give quiet wheel input room to leave a point, including the start of a tall panel.
+    const leavingPoint = markers.some((marker) => {
+      const start = Math.min(limit, marker.getBoundingClientRect().top + scrollY);
+      const distance = (position - start) * Math.sign(delta);
+      return distance >= -1 && distance < radius;
+    });
+
+    if (now - lastFlick < 250 || leavingPoint) snap.stop();
+    else snap.start();
+  }
+
+  function stopSnap() {
+    // A pending debounced callback can still run after destroy().
+    snap?.stop();
+    snap?.destroy();
+    snap = undefined;
+    lastFlick = -Infinity;
+  }
+
   function stop() {
+    stopSnap();
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
     lenis?.destroy();
@@ -30,15 +91,58 @@
       return;
     }
 
-    if (lenis) return;
-    lenis = new Lenis({
-      lerp: 0.08,
-      smoothWheel: true,
-      syncTouch: false,
-      autoRaf: false,
+    if (!lenis) {
+      lenis = new Lenis({
+        lerp: 0.08,
+        wheelMultiplier: 1,
+        smoothWheel: true,
+        syncTouch: false,
+        autoRaf: false,
+        virtualScroll: ({ deltaY, event }) => {
+          updateSnapForWheel(deltaY, event);
+          return true;
+        },
+      });
+      frame = requestAnimationFrame(tick);
+    }
+
+    if (!supportsSnap.matches) {
+      pauseSnap();
+      stopSnap();
+      return;
+    }
+
+    if (snap) return;
+    snap = new Snap(lenis, {
+      type: 'proximity',
+      duration: 1.1,
+      easing: easeOut,
+      debounce: 160,
+      distanceThreshold: `${thresholdPercent}%`,
     });
-    frame = requestAnimationFrame(tick);
+    snap.addElements(markers, { align: 'start', ignoreSticky: false, ignoreTransform: true });
+    snap.stop();
   }
+
+  window.addEventListener('keydown', (event) => {
+    const find = (event.ctrlKey || event.metaKey) && ['f', 'g'].includes(event.key.toLowerCase());
+    if (find || scrollKeys.has(event.key)) {
+      snap?.stop();
+      if (lenis?.isScrolling === 'smooth') lenis.reset();
+    }
+  }, true);
+
+  document.addEventListener('focusin', pauseSnap);
+  window.addEventListener('blur', pauseSnap);
+  window.addEventListener('scroll', () => {
+    // Find-in-page, focus and scrollbar jumps can move the native scroller.
+    if (!lenis || !snap) return;
+    if (lenis.isScrolling === 'native') snap.stop();
+    else if (lenis.isScrolling === 'smooth' && Math.abs(scrollY - lenis.animatedScroll) > 2) {
+      snap.stop();
+      lenis.reset();
+    }
+  }, { passive: true });
 
   document.addEventListener('click', (event) => {
     if (!lenis || event.defaultPrevented || event.button !== 0 || event.metaKey ||
@@ -50,20 +154,32 @@
       : null;
     if (!link?.hash || (link.target && link.target !== '_self')) return;
 
-    const target = document.getElementById(link.hash.slice(1));
+    const id = link.hash.slice(1);
+    const target = document.getElementById(id);
     if (!target) return;
 
     event.preventDefault();
+    pauseSnap();
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    lenis.scrollTo(target, {
+    const marker = markersById.get(id);
+    lenis.scrollTo(marker ?? target, {
       duration: 1.2,
-      easing: (progress) => 1 - (1 - progress) ** 3,
+      easing: easeOut,
       onComplete: () => target.querySelector<HTMLElement>('h2[tabindex="-1"]')?.focus({ preventScroll: true }),
     });
   });
 
   supportsSmoothWheel.addEventListener('change', sync);
-  window.addEventListener('pagehide', stop);
-  window.addEventListener('pageshow', sync);
+  supportsSnap.addEventListener('change', sync);
+  window.addEventListener('resize', fitPanels);
+  window.addEventListener('pagehide', () => {
+    fitObserver.disconnect();
+    stop();
+  });
+  window.addEventListener('pageshow', () => {
+    observePanels();
+    sync();
+  });
+  observePanels();
   sync();
 </script>

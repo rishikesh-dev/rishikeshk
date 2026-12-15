@@ -2,21 +2,23 @@
 import ProjectsSection from './ProjectsSection.astro';
 ---
 <div class="hero-overlap" data-hero-overlap>
-  <div class="hero-pin" data-hero-pin>
+  <div data-snap-point="hero" aria-hidden="true"></div>
+  <div class="hero-pin" data-hero-pin data-stack-panel>
     <div class="hero-scale" data-hero-scale><slot /></div>
     <div class="hero-dim" data-hero-dim aria-hidden="true"></div>
   </div>
 
-  <div class="overlap-marker" aria-hidden="true">
+  <div class="overlap-marker" data-snap-point="projects" aria-hidden="true">
     <span class="overlap-edge" data-overlap-edge></span>
   </div>
-  <div class="projects-layer" data-projects-layer>
+  <div class="projects-layer" data-projects-layer data-stack-panel>
     <div class="stack-surface" aria-hidden="true">
       <span class="stack-cap" data-stack-cap></span>
       <span class="stack-fill" data-stack-fill></span>
     </div>
     <ProjectsSection />
   </div>
+  <slot name="following" />
 </div>
 
 <style>
@@ -85,8 +87,8 @@ import ProjectsSection from './ProjectsSection.astro';
   .stack-fill { top: var(--stack-radius); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero-pin,
-    .projects-layer {
+    .hero-pin[data-sticky],
+    .projects-layer[data-sticky] {
       position: sticky;
       top: 0;
     }

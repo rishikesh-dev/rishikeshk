@@ -1,0 +1,180 @@
+---
+import { site } from '../data/site';
+import StackPanel from './StackPanel.astro';
+
+const words = site.aboutStatement.split(' ');
+const facts = [
+  `${site.selfTaught ? 'Self-taught ' : ''}${site.role}`,
+  site.location,
+  site.availability,
+];
+---
+<StackPanel id="about">
+  <div class="about-layout">
+    <div class="about-copy">
+      <h2 class="reveal-heading mono" data-reveal tabindex="-1"><span class="reveal-line"><span>About</span></span></h2>
+      <p class="statement">{words.map((word, index) => (
+        <Fragment><span data-about-word>{word}</span>{index < words.length - 1 ? ' ' : ''}</Fragment>
+      ))}</p>
+      <ul class="facts mono" data-reveal style="--reveal-order:1">
+        {facts.map((fact) => <li>{fact}</li>)}
+      </ul>
+      <div data-reveal style="--reveal-order:2">
+        <a class="button button-primary" href={site.resumePath} download>Download resume</a>
+      </div>
+    </div>
+    <figure class="portrait-frame">
+      <img
+        src="/images/about-sketch.jpg"
+        alt="Pencil sketch of a developer working at a laptop beside a lamp and a plant."
+        width="744"
+        height="562"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  </div>
+</StackPanel>
+
+<style>
+  :global(#about) {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: clamp(2.25rem, 6svh, 4.5rem);
+  }
+
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.23fr) minmax(0, 0.77fr);
+    align-items: center;
+    gap: clamp(1.75rem, 5.5vw, 5rem);
+  }
+
+  .mono { font: 0.875rem/1.5 'DejaVu Sans Mono', monospace; }
+
+  .about-copy h2 {
+    color: var(--accent);
+    font-size: clamp(1.2rem, 2.4vw, 1.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+
+  .about-copy .statement {
+    margin: clamp(1rem, 2.75vw, 2rem) 0 clamp(1.25rem, 3vw, 2.35rem);
+    color: var(--text);
+    font-size: clamp(2rem, min(4.15vw, 8svh), 4rem);
+    font-weight: 720;
+    line-height: 1.04;
+    letter-spacing: -0.061em;
+    text-wrap: balance;
+  }
+
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.9rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.4rem;
+    color: var(--muted);
+  }
+
+  .facts li {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+  }
+
+  .about-copy .button-primary { color: var(--background); }
+
+  .portrait-frame {
+    margin: 0;
+    justify-self: center;
+    width: min(100%, 28rem);
+    perspective: 950px;
+    transform-style: preserve-3d;
+  }
+
+  .portrait-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    border: 1px solid var(--line);
+    transform: rotateY(-8deg) rotateX(5deg);
+  }
+
+  @media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .portrait-frame img { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
+    .portrait-frame:hover img { transform: translate3d(0, -12px, 18px) rotateY(-5deg) rotateX(3deg); }
+  }
+
+  @media (width < 768px) {
+    .about-layout { grid-template-columns: 1fr; }
+    .portrait-frame { width: min(100%, 21rem); }
+    .portrait-frame img { transform: none; }
+  }
+</style>
+
+<script>
+  import { animate, scroll } from 'motion';
+
+  const marker = document.querySelector<HTMLElement>('[data-snap-point="about"]');
+  const about = document.getElementById('about');
+  const words = Array.from(about?.querySelectorAll<HTMLElement>('[data-about-word]') ?? []);
+
+  if (marker && words.length) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const wordWindow = 0.25;
+    let animations: ReturnType<typeof animate>[] | undefined;
+    let stopScrolling: (() => void) | undefined;
+
+    const update = (progress: number) => {
+      animations ??= words.map((word) => animate(word, { opacity: [0.2, 1] }, {
+        duration: 1, ease: 'linear', autoplay: false,
+      }));
+      const intervals = Math.max(1, animations.length - 1);
+      animations.forEach((animation, index) => {
+        const start = index / intervals * (1 - wordWindow);
+        animation.time = Math.max(0, Math.min(1, (progress - start) / wordWindow));
+      });
+    };
+
+    const disconnectScroll = () => {
+      stopScrolling?.();
+      stopScrolling = undefined;
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (reduced.matches) return;
+      if (entry.isIntersecting) {
+        stopScrolling ??= scroll(update, { target: marker, offset: ['start 90%', 'start 18%'] });
+      } else {
+        disconnectScroll();
+        update(entry.boundingClientRect.bottom <= 0 ? 1 : 0);
+      }
+    });
+
+    const sync = () => {
+      observer.disconnect();
+      disconnectScroll();
+      if (reduced.matches) {
+        for (const animation of animations ?? []) animation.time = 1;
+      } else {
+        observer.observe(marker);
+      }
+    };
+
+    reduced.addEventListener('change', sync);
+    window.addEventListener('pagehide', ({ persisted }) => {
+      observer.disconnect();
+      disconnectScroll();
+      if (!persisted) for (const animation of animations ?? []) animation.cancel();
+    });
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
+</script>
