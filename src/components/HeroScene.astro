@@ -1,93 +1,299 @@
 ---
 import { sections } from '../data/site';
+
+const platformLayers = [-20, -15, -10, -5];
 ---
-<portfolio-scene data-tiles={JSON.stringify(sections)}>
-  <img
-    class="scene-fallback"
-    src="/hero-scene.png"
-    width="800"
-    height="640"
-    alt="A matte 3D platform with Projects, About, Skills, and Contact tiles around the Flutter logo."
-  />
-  <canvas aria-hidden="true"></canvas>
+<portfolio-scene class="scene">
+  <div class="platform">
+    {platformLayers.map((depth) => (
+      <span class="platform-layer" style={`--depth: ${depth}px`} aria-hidden="true"></span>
+    ))}
+    <div class="platform-face" aria-hidden="true"></div>
+
+    <nav class="scene-tiles" aria-label="Explore the portfolio">
+      {sections.map(({ id, label }) => (
+        <a class="tile" href={`#${id}`}>
+          <span class="tile-shadow" aria-hidden="true"></span>
+          <span class="tile-box">
+            <span class="tile-face">{label}</span>
+            <span class="tile-wall tile-wall--north" aria-hidden="true"></span>
+            <span class="tile-wall tile-wall--east" aria-hidden="true"></span>
+            <span class="tile-wall tile-wall--south" aria-hidden="true"></span>
+            <span class="tile-wall tile-wall--west" aria-hidden="true"></span>
+          </span>
+        </a>
+      ))}
+    </nav>
+
+    <svg class="flutter-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M13.5 2H20L8 14l-3.25-3.25zM13.5 11.5H20l-5.4 5.4L20 22h-6.5l-5.25-5.15z" />
+    </svg>
+  </div>
 </portfolio-scene>
 
 <style>
-  portfolio-scene {
+  .scene {
     display: grid;
+    place-items: center;
     width: 100%;
     aspect-ratio: 5 / 4;
+    perspective: 1500px;
+    pointer-events: none;
+    transform-style: preserve-3d;
   }
 
-  img, canvas {
-    grid-area: 1 / 1;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    min-width: 0;
-    min-height: 0;
+  .platform {
+    position: relative;
+    width: 73%;
+    aspect-ratio: 1;
+    transform-style: preserve-3d;
+    transform: rotateX(45deg) rotateZ(24deg);
   }
 
-  canvas { visibility: hidden; }
+  .platform-layer,
+  .platform-face,
+  .tile-shadow,
+  .tile-box,
+  .tile-face {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
 
-  portfolio-scene[data-rendered] canvas { visibility: visible; }
-  portfolio-scene[data-rendered] img { opacity: 0; }
+  .platform {
+    border-radius: 8.5%;
+  }
+
+  .platform-layer {
+    background: #191a20;
+    transform: translateZ(var(--depth));
+  }
+
+  .platform-layer:first-child {
+    box-shadow: 0 18px 32px #0009;
+  }
+
+  .platform-face {
+    background: #202129;
+    border: 1px solid #333540;
+  }
+
+  .scene-tiles {
+    position: absolute;
+    inset: 9%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 20%;
+    transform-style: preserve-3d;
+  }
+
+  .tile {
+    --tile-depth: 8px;
+    --depth-scale: 1;
+    --tile-top: #30323d;
+    --tile-ink: var(--text);
+    --shadow-scale: 1;
+    --shadow-blur: 10px;
+    --shadow-offset: 4px;
+    --lift-duration: 170ms;
+    --lift-ease: ease-in;
+    position: relative;
+    border-radius: 4px;
+    text-decoration: none;
+    pointer-events: auto;
+    transform-style: preserve-3d;
+    transform: translateZ(1px);
+  }
+
+  .tile-box {
+    transform-style: preserve-3d;
+    transform: scaleZ(var(--depth-scale));
+  }
+
+  .tile-shadow {
+    pointer-events: none;
+    transform: scale(var(--shadow-scale));
+    box-shadow: 0 var(--shadow-offset) var(--shadow-blur) #0009;
+  }
+
+  .tile-face {
+    display: grid;
+    place-items: center;
+    background-color: var(--tile-top);
+    color: var(--tile-ink);
+    border: 1px solid #ffffff20;
+    font-size: clamp(0.875rem, 1.55vw, 1.35rem);
+    font-weight: 650;
+    transform: translateZ(var(--tile-depth));
+    transition: background-color 120ms linear, color 120ms linear;
+  }
+
+  .tile-wall {
+    position: absolute;
+    background: #22242c;
+  }
+
+  .tile-wall--north,
+  .tile-wall--south {
+    inset-inline: 0;
+    height: var(--tile-depth);
+  }
+
+  .tile-wall--north {
+    top: 0;
+    transform-origin: center top;
+    transform: rotateX(90deg);
+  }
+
+  .tile-wall--south {
+    bottom: 0;
+    transform-origin: center bottom;
+    transform: rotateX(-90deg);
+  }
+
+  .tile-wall--east,
+  .tile-wall--west {
+    inset-block: 0;
+    width: var(--tile-depth);
+    background: #272933;
+  }
+
+  .tile-wall--east {
+    right: 0;
+    transform-origin: right center;
+    transform: rotateY(90deg);
+  }
+
+  .tile-wall--west {
+    left: 0;
+    transform-origin: left center;
+    transform: rotateY(-90deg);
+  }
+
+  .tile:focus-visible {
+    outline: none;
+  }
+
+  .tile:focus-visible .tile-face {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .scene-tiles {
+    --active-top: var(--accent);
+    --active-ink: var(--background);
+  }
+
+  .tile:is(:focus-visible, [data-armed]) {
+    --tile-top: var(--active-top);
+    --tile-ink: var(--active-ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .scene-tiles:has(.tile:hover) .tile:not(:hover) {
+      --tile-top: #30323d;
+      --tile-ink: var(--text);
+    }
+
+    .tile:hover {
+      --tile-top: var(--active-top);
+      --tile-ink: var(--active-ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tile-box {
+      transition: transform var(--lift-duration) var(--lift-ease);
+    }
+
+    .tile-shadow {
+      transition:
+        transform var(--lift-duration) var(--lift-ease),
+        box-shadow var(--lift-duration) var(--lift-ease);
+    }
+
+    .tile:is(:focus-visible, [data-armed]) {
+      --depth-scale: 6;
+      --shadow-scale: 1.08;
+      --shadow-blur: 25px;
+      --shadow-offset: 10px;
+      --lift-duration: 300ms;
+      --lift-ease: cubic-bezier(.2, .9, .3, 1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .scene-tiles:has(.tile:hover) .tile:not(:hover) {
+      --depth-scale: 1;
+      --shadow-scale: 1;
+      --shadow-blur: 10px;
+      --shadow-offset: 4px;
+      --lift-duration: 170ms;
+      --lift-ease: ease-in;
+    }
+
+    .tile:hover {
+      --depth-scale: 6;
+      --shadow-scale: 1.08;
+      --shadow-blur: 25px;
+      --shadow-offset: 10px;
+      --lift-duration: 300ms;
+      --lift-ease: cubic-bezier(.2, .9, .3, 1.1);
+    }
+  }
+
+  .flutter-mark {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 15%;
+    color: var(--accent);
+    transform: translate3d(-50%, -50%, 1px);
+    pointer-events: none;
+  }
 
   @media (max-width: 767px) {
-    canvas, portfolio-scene[data-rendered] canvas { visibility: hidden; }
-    portfolio-scene[data-rendered] img { opacity: 1; }
+    .scene { max-width: 32rem; margin-inline: auto; }
+    .platform { width: 72%; }
   }
 </style>
 
+
 <script>
   class PortfolioScene extends HTMLElement {
-    #observer?: IntersectionObserver;
-    #scene?: { dispose(): void };
-    #media = matchMedia('(min-width: 768px)');
-    #visible = false;
-    #loading = false;
+    #armed?: HTMLAnchorElement;
 
     connectedCallback() {
-      this.#media.addEventListener('change', this.#sync);
-      this.#observer = new IntersectionObserver(([entry]) => {
-        this.#visible = entry.isIntersecting;
-        this.#sync();
-      });
-      this.#observer.observe(this);
+      this.addEventListener('click', this.#handleClick);
+      document.addEventListener('pointerdown', this.#clearOutside);
     }
 
     disconnectedCallback() {
-      this.#observer?.disconnect();
-      this.#visible = false;
-      this.#media.removeEventListener('change', this.#sync);
-      this.#dispose();
+      this.removeEventListener('click', this.#handleClick);
+      document.removeEventListener('pointerdown', this.#clearOutside);
+      this.#clear();
     }
 
-    #dispose() {
-      this.#scene?.dispose();
-      this.#scene = undefined;
-      delete this.dataset.rendered;
+    #clear() {
+      if (this.#armed) delete this.#armed.dataset.armed;
+      this.#armed = undefined;
     }
 
-    #sync = async () => {
-      if (!this.#media.matches) this.#dispose();
-      if (!this.#media.matches || !this.#visible || this.#loading || this.#scene) return;
+    #clearOutside = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !event.composedPath().includes(this)) this.#clear();
+    };
 
-      const canvas = this.querySelector('canvas');
-      if (!canvas || !this.dataset.tiles) return;
-
-      this.#loading = true;
-      try {
-        const { mountScene } = await import('../lib/hero-scene');
-        if (!this.isConnected || !this.#media.matches || !this.#visible) return;
-        const accent = getComputedStyle(this).getPropertyValue('--accent').trim();
-        this.#scene = mountScene(canvas, JSON.parse(this.dataset.tiles), accent);
-        if (this.#scene) this.dataset.rendered = '';
-      } catch {
-        this.#dispose();
-      } finally {
-        this.#loading = false;
+    #handleClick = (event: MouseEvent) => {
+      if (!(event instanceof PointerEvent) || event.pointerType !== 'touch') return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.tile') : null;
+      if (!link || this.#armed === link) {
+        this.#clear();
+        return;
       }
+      event.preventDefault();
+      this.#clear();
+      this.#armed = link;
+      link.dataset.armed = '';
     };
   }
 

@@ -68,8 +68,8 @@ export const site: Site = {
 };
 
 export const sections = [
-  { id: 'projects', label: 'Projects', x: -1.35, z: -1.35 },
-  { id: 'about', label: 'About', x: 1.35, z: -1.35 },
-  { id: 'skills', label: 'Skills', x: -1.35, z: 1.35 },
-  { id: 'contact', label: 'Contact', x: 1.35, z: 1.35 },
+  { id: 'projects', label: 'Projects' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
 ] as const;
