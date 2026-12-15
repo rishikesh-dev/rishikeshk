@@ -24,7 +24,6 @@ type Site = {
   stack: readonly string[];
   packages: readonly string[];
   projects: readonly Project[];
-  moreProjects: readonly { title: string; githubUrl: string }[];
   meta: { description: string; socialImagePath: string };
 };
 
@@ -68,10 +67,6 @@ export const site: Site = {
       description: 'A BLoC inspector.',
       status: 'soon',
     },
-  ],
-  moreProjects: [
-    { title: 'FlutterShip Pro', githubUrl: 'https://github.com/rishikesh-dev/fluttership' },
-    { title: 'Inveio', githubUrl: 'https://github.com/rishikesh-dev/inveio' },
   ],
   meta: {
     description: 'Rishikesh K (Richi), a self-taught Flutter developer from Kerala, India. Open to remote Flutter roles.',
