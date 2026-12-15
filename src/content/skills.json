@@ -1,0 +1,26 @@
+[
+  {
+    "name": "flutter_bloc",
+    "comment": "state management"
+  },
+  {
+    "name": "hive",
+    "comment": "offline storage"
+  },
+  {
+    "name": "purchases_flutter",
+    "comment": "subscriptions (RevenueCat)"
+  },
+  {
+    "name": "fl_chart",
+    "comment": "charts"
+  },
+  {
+    "name": "go_router",
+    "comment": "navigation"
+  },
+  {
+    "name": "firebase_core",
+    "comment": "backend"
+  }
+]

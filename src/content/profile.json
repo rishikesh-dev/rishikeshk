@@ -1,0 +1,83 @@
+{
+  "name": "Rishikesh K",
+  "shortName": "Richi",
+  "role": "Flutter developer",
+  "location": "Kerala, India",
+  "timezoneLabel": "IST",
+  "email": "rishikeshk.richi@gmail.com",
+  "availabilityText": "Open to remote Flutter roles",
+  "headlines": {
+    "hero": {
+      "text": "Flutter apps with",
+      "accent": "purpose.",
+      "description": "I build high-quality, cross-platform apps with Flutter that solve real problems."
+    },
+    "about": {
+      "text": "Real products.",
+      "accent": "Real users.",
+      "description": "Self-taught Flutter developer from Kerala. I build it, ship it, and keep it running."
+    },
+    "contact": {
+      "text": "Let's build",
+      "accent": "something."
+    }
+  },
+  "links": {
+    "github": "https://github.com/rishikesh-dev",
+    "linkedin": "https://in.linkedin.com/in/rishikesh-k-richi",
+    "playStore": "https://play.google.com/store/apps/details?id=com.rishikeshk.journeo",
+    "resume": "/resume.pdf"
+  },
+  "receiptLines": [
+    "1x Self-taught Flutter developer",
+    "1x App live on Google Play (Journeo) ... 500+ downloads",
+    "1x Package on pub.dev (revenuecat_bloc)",
+    "Stack: BLoC, Hive, RevenueCat, Firebase, fl_chart, GoRouter"
+  ],
+  "receipt": {
+    "name": "RICHI K — FLUTTER DEVELOPER",
+    "location": "KERALA, INDIA",
+    "total": "TOTAL: real products, real users.",
+    "stamp": "OPEN TO REMOTE ROLES",
+    "printing": "NOW PRINTING",
+    "printingDetail": " — FlowLens, a BLoC inspector"
+  },
+  "boardingPassFields": [
+    {
+      "label": "FROM",
+      "value": "Kerala, India"
+    },
+    {
+      "label": "TO",
+      "value": "Your team"
+    },
+    {
+      "label": "ROLE",
+      "value": "Flutter Developer"
+    },
+    {
+      "label": "MODE",
+      "value": "Remote"
+    },
+    {
+      "label": "TIME ZONE",
+      "value": "IST (UTC+5:30)"
+    },
+    {
+      "label": "STATUS",
+      "value": "Open",
+      "status": true
+    }
+  ],
+  "contactEmailSubject": "Flutter developer role",
+  "skillsCopy": {
+    "headline": "What I build with.",
+    "description": "Every line below is in a real app."
+  },
+  "meta": {
+    "description": "Rishikesh K (Richi), a self-taught Flutter developer from Kerala, India. Open to remote Flutter roles.",
+    "title": "Rishikesh K · Flutter developer",
+    "url": "https://rishikeshk.vercel.app",
+    "ogImage": "/og.png"
+  }
+}

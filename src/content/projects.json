@@ -1,0 +1,67 @@
+[
+  {
+    "slug": "journeo",
+    "title": "Journeo",
+    "tagline": "No account. No cloud. Just you.",
+    "description": "Private offline diary & mood tracker. No account. No cloud.",
+    "featured": true,
+    "accentColor": "#211a34",
+    "repo": "rishikesh-dev/journeo",
+    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rishikeshk.journeo",
+    "downloads": "500+ downloads",
+    "screenshots": [
+      {
+        "src": "/images/journeo.png",
+        "alt": "Journeo dashboard showing a daily insight and a weekly mood chart.",
+        "backgroundSize": "129% auto",
+        "backgroundPosition": "center 96%"
+      },
+      {
+        "src": "/images/journeo-analytics.png",
+        "alt": "Journeo analytics showing a seven-day mood trend.",
+        "backgroundSize": "129% auto",
+        "backgroundPosition": "center 96%"
+      }
+    ],
+    "tags": [],
+    "caseStudy": {
+      "label": "Featured app",
+      "headline": "Your mood, your story.",
+      "proof": [
+        "Offline-first",
+        "No account needed"
+      ]
+    }
+  },
+  {
+    "slug": "flowlens",
+    "title": "FlowLens",
+    "tagline": "A BLoC inspector.",
+    "description": "A BLoC inspector.",
+    "featured": false,
+    "accentColor": "#15161C",
+    "repo": "rishikesh-dev/flowlens",
+    "tags": [],
+    "hidden": true
+  },
+  {
+    "slug": "fluttership",
+    "title": "FlutterShip Pro",
+    "tagline": "A paid Flutter starter kit with Clean Architecture, BLoC, Firebase Auth, and RevenueCat.",
+    "description": "A paid Flutter starter kit with Clean Architecture, BLoC, Firebase Auth, and RevenueCat.",
+    "featured": false,
+    "accentColor": "#15161C",
+    "repo": "rishikesh-dev/fluttership",
+    "tags": []
+  },
+  {
+    "slug": "inveio",
+    "title": "Inveio",
+    "tagline": "An AI-powered expense management app built with Flutter.",
+    "description": "An AI-powered expense management app built with Flutter.",
+    "featured": false,
+    "accentColor": "#15161C",
+    "repo": "rishikesh-dev/inveio",
+    "tags": []
+  }
+]
