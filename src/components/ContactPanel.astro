@@ -42,6 +42,14 @@ const links = [
               </dl>
 
               <p class="ticket-email" data-email-address>{profile.email}</p>
+              <label class="subject" hidden>
+                Email about
+                <select data-subject>
+                  <option>{profile.contactEmailSubject}</option>
+                  <option>Project collaboration</option>
+                  <option>Open-source contribution</option>
+                </select>
+              </label>
               <div class="email-actions">
                 <button class="pass-button copy-email" type="button" data-copy-email>
                   <span data-copy-label>Copy email</span>
@@ -54,6 +62,14 @@ const links = [
 
             <div class="ticket-stub" data-ticket-stub>
               <ul>
+                <li class="save-contact">
+                  <a class="pass-button" href="/contact.vcf" download>
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                      <circle cx="6" cy="5" r="3"/><path d="M1 14a5 5 0 0 1 10 0M13 5v6M10 8h6"/>
+                    </svg>
+                    Save contact
+                  </a>
+                </li>
                 {links.map(({ label, href, download, icon }) => href && (
                   <li>
                     <a
@@ -103,9 +119,19 @@ const links = [
   .ticket-main { min-width: 0; }
 
   .contact-copy .contact-label {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
     margin: 0 0 1rem;
     color: var(--muted);
     font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
+  }
+
+  .contact-label::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    background: var(--accent);
   }
 
   h2 {
@@ -130,20 +156,41 @@ const links = [
     perspective: 1200px;
   }
 
-  .pass-area, .pass-entry, .pass-motion, .boarding-pass, .ticket-stub {
-    transform-style: preserve-3d;
-  }
+  [data-pass-settled] .pass-area { perspective: none; }
+  [data-pass-settled] :is(.pass-entry, .ticket-stub) { transform: none !important; }
 
   .boarding-pass {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(11rem, 29%);
-    transform: rotateZ(-1deg);
     color: var(--ink);
     font: 0.875rem/1.45 'DejaVu Sans Mono', monospace;
     --ticket-focus: #0965b7;
   }
 
-  .ticket-main, .ticket-stub { background: var(--paper); }
+  .ticket-main, .ticket-stub { background: var(--paper); position: relative; }
+  .ticket-main::before, .ticket-stub::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(circle 130px at var(--px, 50%) var(--py, 50%), #fff9, transparent);
+  }
+  .ticket-main > *, .ticket-stub > * { position: relative; z-index: 1; }
+  .ticket-stub::after { z-index: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticket-main::before, .ticket-stub::after { transition: opacity 240ms ease; }
+    .ticket-main:active::before, .ticket-stub:active::after { opacity: 1; }
+    .pass-button svg { transition: transform 320ms cubic-bezier(.2,.9,.3,1.4); }
+    .pass-button:is(:hover,:focus-visible) svg { transform: rotate(-12deg) scale(1.24); }
+    .pass-button:active svg { transform: scale(.85); }
+    .ticket-stub::before { transition: background-position 550ms ease-out; }
+    .ticket-stub:is(:hover,:focus-within)::before { background-position: 16px 16px; }
+    @media (hover: hover) and (pointer: fine) {
+      .ticket-main:hover::before, .ticket-stub:hover::after { opacity: 1; }
+    }
+  }
 
   .ticket-main {
     align-content: center;
@@ -175,12 +222,35 @@ const links = [
   .ticket-main .ticket-email {
     color: var(--ink);
     margin: 0 0 1rem;
-    font: 700 min(clamp(22px, 2.6vw, 34px), 6.15cqi)/1.2 'DejaVu Sans Mono', monospace;
+    font: 700 clamp(1rem, 6.15cqi, 2.125rem)/1.2 'DejaVu Sans Mono', monospace;
     letter-spacing: -0.045em;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     user-select: text;
   }
 
+  .subject:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .3rem .75rem;
+    font-size: .8rem;
+    margin-bottom: .8rem;
+  }
+  .subject select {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 13rem;
+    min-height: 44px;
+    padding: .35rem;
+    color-scheme: light;
+    border: 1px solid #6d5847;
+    border-radius: .4rem;
+    background: transparent;
+    font: inherit;
+    color: var(--ink);
+  }
+  .ticket-stub .pass-button:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px var(--ink); }
+  .pass-button:active { filter: brightness(.9); }
   .email-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 
   .pass-button {
@@ -225,11 +295,12 @@ const links = [
   }
 
   .ticket-stub::before {
+    background-size: 8px 8px;
     position: absolute;
     content: '';
     inset: 0 auto 0 0;
     width: 1px;
-    background: repeating-linear-gradient(to bottom, #6d5847 0 4px, transparent 4px 8px);
+    background-image: repeating-linear-gradient(to bottom, #6d5847 0 4px, transparent 4px 8px);
   }
 
   .ticket-stub ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
@@ -252,6 +323,12 @@ const links = [
     color: var(--text);
   }
 
+  dd { overflow-wrap: anywhere; }
+  @media (width < 390px) {
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .email-actions .pass-button { flex: 1 1 auto; }
+  }
+
   @media (min-width: 768px) and (max-width: 1100px) {
     dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -271,11 +348,14 @@ const links = [
     .boarding-pass { display: block; transform: none; }
     .ticket-main { border-radius: 1.05rem 1.05rem 0 0; }
     .ticket-stub { padding-block: 0.55rem 0.85rem; border-radius: 0 0 1.05rem 1.05rem; }
+    .ticket-stub ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .save-contact { grid-column: 1 / -1; }
+    .ticket-stub .pass-button { white-space: normal; text-align: center; }
     .ticket-stub::before {
       inset: 0 0 auto;
       width: 100%;
       height: 1px;
-      background: repeating-linear-gradient(to right, #6d5847 0 4px, transparent 4px 8px);
+      background-image: repeating-linear-gradient(to right, #6d5847 0 4px, transparent 4px 8px);
     }
   }
 
@@ -286,22 +366,30 @@ const links = [
 </style>
 
 <script>
-  import { animate, cancelFrame, frame, springValue, styleEffect } from 'motion';
+  import { animate } from 'motion';
 
   const section = document.getElementById('contact');
   const layout = section?.querySelector<HTMLElement>('[data-contact-layout]');
   const area = section?.querySelector<HTMLElement>('[data-pass-area]');
-  const motionLayer = section?.querySelector<HTMLElement>('[data-pass-motion]');
   const copy = section?.querySelector<HTMLButtonElement>('[data-copy-email]');
   const email = section?.querySelector<HTMLElement>('[data-email-address]');
+  const subject = section?.querySelector<HTMLSelectElement>('[data-subject]');
+  const send = section?.querySelector<HTMLAnchorElement>('.send-email');
+  if (subject && send) {
+    subject.closest('label')?.removeAttribute('hidden');
+    const address = send.href.split('?')[0];
+    const updateSubject = () => {
+      send.href = address + '?subject=' + encodeURIComponent(subject.value);
+    };
+    subject.addEventListener('change', updateSubject);
+    updateSubject();
+  }
   const copyLabel = copy?.querySelector<HTMLElement>('[data-copy-label]');
   const copied = section?.querySelector<HTMLElement>('[data-copied]');
   const feedback = section?.querySelector<HTMLElement>('[data-copy-feedback]');
   const entryMotion = matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
-  const desktopPointer = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
   let feedbackTimer: number | undefined;
-  let disposeTilt: (() => void) | undefined;
   const intro: ReturnType<typeof animate>[] = [];
   const ease = [0.2, 0.9, 0.3, 1.05] as const;
 
@@ -329,6 +417,7 @@ const links = [
       }
 
       window.clearTimeout(feedbackTimer);
+      if (success) stamp(copy);
       copyLabel.hidden = success;
       copied.hidden = !success;
       feedback.toggleAttribute('data-success', success);
@@ -370,6 +459,11 @@ const links = [
       if (status) intro.push(animate(status, {
         transform: ['scale(1)', 'scale(1.55)', 'scale(1)'],
       }, { duration: 0.29, delay: 1.35, ease }));
+      // Release the final transform so browser text rendering returns to native resolution.
+      Promise.all(intro.map(animation => animation.finished)).then(() => {
+        for (const animation of intro.splice(0)) animation.cancel();
+        layout.dataset.passSettled = '';
+      }).catch(() => { /* Interrupted by a motion preference change. */ });
     }, { threshold: 0.6 });
 
     const stopIntro = () => {
@@ -397,66 +491,38 @@ const links = [
     });
   }
 
-  if (area && motionLayer) {
-    const syncTilt = () => {
-      disposeTilt?.();
-      disposeTilt = undefined;
-      if (!desktopPointer.matches) return;
-
-      const listeners = new AbortController();
-      const spring = { stiffness: 170, damping: 27 };
-      const x = springValue(0, spring);
-      const y = springValue(0, spring);
-      const lift = springValue(0, spring);
-      const unbind = styleEffect(motionLayer, { rotateX: x, rotateY: y, y: lift });
-      const opts = { signal: listeners.signal, passive: true };
-      let point: { x: number; y: number } | undefined;
-
-      function update() {
-        const hovered = Boolean(point);
-        lift.set(hovered || area!.matches(':focus-within') ? -8 : 0);
-        if (!point) {
-          x.set(0);
-          y.set(0);
-          return;
-        }
-
-        const rect = area!.getBoundingClientRect();
-        const across = (point.x - rect.left) * 2 / rect.width - 1;
-        const down = (point.y - rect.top) * 2 / rect.height - 1;
-        const radius = Math.max(1, Math.hypot(across, down));
-        x.set(4 * down / radius);
-        y.set(-4 * across / radius);
-      }
-
-      area.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse') return;
-        point = { x: event.clientX, y: event.clientY };
-        frame.read(update);
-      }, opts);
-      area.addEventListener('pointerleave', () => { point = undefined; frame.read(update); }, opts);
-      area.addEventListener('focusin', () => frame.read(update), opts);
-      area.addEventListener('focusout', () => frame.read(update), opts);
-
-      disposeTilt = () => {
-        listeners.abort();
-        cancelFrame(update);
-        unbind();
-        x.destroy();
-        y.destroy();
-        lift.destroy();
-        motionLayer.style.removeProperty('transform');
-      };
+  // Keep the text on a flat plane. Only the paper highlight tracks the pointer.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  area?.querySelectorAll<HTMLElement>('.ticket-main, .ticket-stub').forEach(panel => {
+    let frame = 0;
+    const highlight = (event: PointerEvent) => {
+      if (reduce.matches) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bounds = panel.getBoundingClientRect();
+        panel.style.setProperty('--px', (event.clientX - bounds.left) + 'px');
+        panel.style.setProperty('--py', (event.clientY - bounds.top) + 'px');
+      });
     };
+    panel.addEventListener('pointerdown', highlight);
+    panel.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'touch') highlight(event);
+    });
+  });
 
-    desktopPointer.addEventListener('change', syncTilt);
-    window.addEventListener('pageshow', ({ persisted }) => { if (persisted) syncTilt(); });
-    syncTilt();
+  function stamp(control: Element | null | undefined) {
+    if (!control || reduce.matches) return;
+    control.animate([
+      { boxShadow: '0 0 0 0 #0965b78c' },
+      { boxShadow: '0 0 0 7px #0965b700' },
+    ], { duration: 440, easing: 'ease-out' });
   }
+  area?.querySelectorAll('a.pass-button').forEach(link => {
+    link.addEventListener('click', () => stamp(link));
+  });
+  subject?.addEventListener('change', () => stamp(send));
 
   window.addEventListener('pagehide', () => {
-    disposeTilt?.();
-    disposeTilt = undefined;
     window.clearTimeout(feedbackTimer);
     if (copied) copied.hidden = true;
     if (copyLabel) copyLabel.hidden = false;

@@ -12,34 +12,58 @@ export const getStaticPaths = (() => featuredProjects(content.projects).map((pro
 }))) satisfies GetStaticPaths;
 
 const { project } = Astro.props;
+type Study = { intro: string; sections: { heading: string; body: string }[]; decision: string };
+const studies = import.meta.glob<Study>('../../content/studies/*.json', { eager: true, import: 'default' });
+const study = studies[`../../content/studies/${project.slug}.json`];
 const path = `/work/${project.slug}`;
-const title = `${project.title} · ${labels.caseStudy}`;
+const title = `${project.title} · ${labels.caseStudy} | ${content.profile.name}`;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <PageMeta path={path} title={title} meta={content.profile.meta} description={project.description} noindex />
+    <PageMeta path={path} title={title} meta={content.profile.meta} description={project.description} />
   </head>
   <body>
-    <main class="work shell">
-      <a class="back" href="/#projects">{labels.backToProjects}</a>
-      <h1>{project.title}</h1>
-      {project.description && <p class="summary">{project.description}</p>}
+    <main class="shell" style={`--tint:${project.accentColor ?? 'var(--surface)'}`}>
+      <a class="back" href="/#projects">← {labels.backToProjects}</a>
+      <header>
+        <small>{labels.caseStudy} {project.downloads && ` / ${project.downloads} downloads`}</small>
+        <h1>{project.title}</h1>
+        <p>{project.description}</p>
+        {project.playStoreUrl && <a class="button button-primary" href={project.playStoreUrl}>View on Google Play ↗</a>}
+      </header>
+      {study && <h2 class="intro">{study.intro}</h2>}
+      {project.screenshots?.map(({src, alt}, index) => (
+        <section>
+          <img src={src} alt={alt} width="800" height="1731" loading="lazy" decoding="async"/>
+          {study?.sections[index] && <div>
+            <small>0{index + 1} / {project.title}</small>
+            <h2>{study.sections[index].heading}</h2>
+            <p>{study.sections[index].body}</p>
+          </div>}
+        </section>
+      ))}
+      {study && <aside><h2>The offline trade-off</h2><p>{study.decision}</p></aside>}
+      <a class="back" href="/#projects">← {labels.backToProjects}</a>
     </main>
   </body>
 </html>
 
 <style>
-  .work { max-width: 48rem; padding-block: clamp(2rem, 6vw, 5rem); }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    color: var(--accent);
+  main { max-width: 65rem; }
+  .back { display: inline-flex; padding: 2rem 0; color: var(--accent); }
+  header, aside { padding: clamp(1.5rem, 6vw, 5rem); border-radius: 24px; background: var(--tint); }
+  small { font: .85rem 'DejaVu Sans Mono', monospace; color: var(--muted); }
+  h1, h2 { font: 530 clamp(2.1rem, 4vw, 3.5rem)/1.08 Newsreader, serif; letter-spacing: -.04em; margin: 1rem 0; }
+  h1 { font-size: clamp(4rem, 10vw, 8rem); }
+  p { max-width: 60ch; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.7; }
+  .intro { margin: 1.5em auto; max-width: 28ch; text-align: center; text-wrap: balance; }
+  section { display: flex; align-items: center; justify-content: center; gap: 8%; padding: 3rem 0; border-top: 1px solid var(--line); }
+  section:nth-of-type(even) { flex-direction: row-reverse; }
+  section div { max-width: 27rem; }
+  img { height: auto; width: min(34%, 18rem); border-radius: 18px; }
+  @media (width < 768px) {
+    section, section:nth-of-type(even) { flex-direction: column-reverse; gap: 1rem; }
+    img { height: auto; width: min(90%, 18rem); }
   }
-
-  .work h1 { margin: 1.25rem 0 0.75rem; }
-  .summary { color: var(--muted); line-height: 1.6; }
-
 </style>

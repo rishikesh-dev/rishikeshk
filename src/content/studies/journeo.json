@@ -1,0 +1,14 @@
+{
+  "intro": "How do you track your mood while keeping a diary private?",
+  "sections": [
+    {
+      "heading": "Start with today",
+      "body": "A weekly chart sits above recent entries. Each emoji marks a check-in. Blank days show when you skipped an entry, so gaps never look like low moods."
+    },
+    {
+      "heading": "Look back over time",
+      "body": "Compare your best day with the day you wrote most often. The chart covers a week, with 30- and 90-day views in Pro."
+    }
+  ],
+  "decision": "Entries stay on your device. You can write without an account or internet access, but there’s no cloud copy to restore on a new phone."
+}

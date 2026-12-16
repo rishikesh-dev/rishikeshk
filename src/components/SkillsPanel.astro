@@ -32,7 +32,7 @@ const { copy, dependencies } = Astro.props;
                 <span class="syntax-key"><TypingText text={skillsUI.dependencyKey} /></span><span data-line-tail>:</span>
               </code>
               {dependencies.map(({ name, version, comment, tooltip }) => (
-                <code class="source-line package-line" data-editor-line tabindex="0" title={tooltip}>
+                <code class="source-line package-line" data-editor-line tabindex={tooltip ? 0 : undefined} title={tooltip}>
                   <span class="syntax-key"><TypingText text={`  ${name}`} /></span><span data-line-tail>: {version}</span>
                   <span class="syntax-comment" data-line-comment>  # {comment}</span>
                 </code>
@@ -53,8 +53,7 @@ const { copy, dependencies } = Astro.props;
 <style>
   :global(#skills) {
     display: grid;
-    block-size: 100svh;
-    min-block-size: 0;
+    min-block-size: 100svh;
     padding-block: clamp(1.25rem, 4svh, 3.25rem);
   }
 
@@ -68,21 +67,35 @@ const { copy, dependencies } = Astro.props;
   .skills-copy, .editor-area { min-inline-size: 0; }
 
   .skills-copy .skills-label {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
     margin: 0 0 1rem;
     color: var(--muted);
     font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
   }
 
+  .skills-label::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    background: var(--accent);
+  }
+
   h2 {
-    max-inline-size: 10ch;
+    max-inline-size: 11ch;
     margin: 0;
     font: 530 clamp(3rem, 7.1vw, 7.4rem)/0.93 Newsreader, serif;
     letter-spacing: -0.07em;
   }
 
   .skills-copy .skills-description {
+    color: #c4c4cf;
+    text-wrap: pretty;
+    max-inline-size: 42ch;
+    line-height: 1.55;
     margin: clamp(1rem, 2.4vw, 1.65rem) 0 0;
-    font-size: clamp(0.875rem, 1.3vw, 1.125rem);
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
   }
 
   .editor-area {
@@ -120,6 +133,7 @@ const { copy, dependencies } = Astro.props;
     background: var(--background);
   }
 
+  .editor-area { min-width: 0; }
   .editor-source {
     min-block-size: clamp(8.5rem, 20svh, 13rem);
     padding: clamp(0.85rem, 2vw, 1.4rem);
@@ -151,7 +165,7 @@ const { copy, dependencies } = Astro.props;
     [data-editor-pending] :is([data-line-tail], [data-line-comment], [data-editor-result]) { opacity: 0; }
   }
 
-  @media (width < 768px) {
+  @media (width < 1100px) {
     .syntax-comment { display: block; white-space: normal; padding-inline-start: 2ch; }
     .package-line + .package-line { margin-block-start: 0.35rem; }
     .source-lines { inline-size: auto; }

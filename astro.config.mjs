@@ -24,4 +24,4 @@ const portfolioContent = {
   },
 };
 
-export default defineConfig({ integrations: [portfolioContent] });
+export default defineConfig({ build: { inlineStylesheets: 'always' }, integrations: [portfolioContent] });

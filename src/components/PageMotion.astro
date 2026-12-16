@@ -50,21 +50,15 @@
     }
   }
 
+  [data-reveal][data-revealed]:not(.reveal-heading):focus-within {
+    animation: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .scroll-progress { display: none; }
-
     [data-reveal][data-revealed]:not(.reveal-heading),
     .reveal-heading[data-revealed] .reveal-line > span,
-    [data-phone-reveal][data-revealed] .phone-screen {
-      animation: section-fade 140ms ease-out;
-    }
-
     [data-phone-reveal][data-revealed] { animation: none; }
-
-    @keyframes section-fade {
-      from { opacity: 0.45; }
-      to { opacity: 1; }
-    }
   }
 </style>
 

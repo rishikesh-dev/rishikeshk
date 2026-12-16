@@ -86,24 +86,39 @@ const profile = object({
   meta: object({ title: text, description: text, url: webURL, ogImage: asset }),
 });
 
-const projects = array(object({
+const project = object({
   slug: matching(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'a lowercase, hyphenated slug'),
   title: text,
-  tagline: text,
-  description: text,
-  featured: boolean,
-  accentColor: matching(/^#[a-f0-9]{6}$/i, 'a six-digit hex color'),
+  tagline: optional(text),
+  description: (value, path) => value === null ? null : text(value, path),
+  featured: optional(boolean),
+  accentColor: optional(matching(/^#[a-f0-9]{6}$/i, 'a six-digit hex color')),
   repo: optional(matching(/^[a-z0-9-]+\/[a-z0-9_.-]+$/i, 'a GitHub repository in owner/name format')),
   playStoreUrl: optional(webURL),
+  pubDevUrl: optional(webURL),
   liveUrl: optional(webURL),
   downloads: optional(text),
   screenshots: optional(array(object({
     src: asset, alt: text, backgroundSize: optional(text), backgroundPosition: optional(text),
   }))),
-  tags: array(text),
+  tags: optional(array(text)),
   hidden: optional(boolean),
-  caseStudy: optional(object({ label: text, headline: text, proof: array(text) })),
-}), 1);
+});
+
+// Explicit null reserves a draft slot. Missing keys and empty strings are errors.
+function projects(value: unknown, path: string) {
+  return array((entry, key) => {
+    const data = entry as Record<string, unknown> | null;
+    const label = typeof data?.slug === 'string' ? data.slug : data?.title;
+    const location = typeof label === 'string' ? key + ' (' + label + ')' : key;
+    const validated = project(entry, location);
+    if (validated.description === null) {
+      console.warn(location + '.description is pending. Skipping draft card.');
+      return [];
+    }
+    return [{ ...validated, description: validated.description }];
+  }, 1)(value, path).flat();
+}
 
 const skills = array(object({
   name: matching(/^[a-z][a-z0-9_]*$/, 'a Dart package name'),

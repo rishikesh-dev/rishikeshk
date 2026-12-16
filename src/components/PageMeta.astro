@@ -1,4 +1,5 @@
 ---
+import content from 'virtual:portfolio-content';
 import type { Content } from '../lib/content-schema';
 
 interface Props {
@@ -11,17 +12,33 @@ interface Props {
 
 const { path, title, meta, description = meta.description, noindex = false } = Astro.props;
 const canonical = new URL(path, meta.url);
+const { profile } = content;
+const person = {
+  '@type': 'Person', '@id': new URL('/#person', meta.url).href,
+  name: profile.name, alternateName: profile.shortName, jobTitle: profile.role,
+  url: meta.url, sameAs: [profile.links.github, profile.links.linkedin],
+};
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': path === '/' ? 'ProfilePage' : 'Article',
+  url: canonical.href, name: title, description,
+  ...(path === '/' ? { mainEntity: person } : { author: person, headline: title }),
+};
 const socialImage = new URL(meta.ogImage, meta.url);
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+<meta name="author" content={profile.name} />
+<meta property="og:site_name" content={profile.name} />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
 <title>{title}</title>
 <meta name="description" content={description} />
 {noindex && <meta name="robots" content="noindex" />}
 <meta name="theme-color" content="#0B0B0F" />
 <link rel="canonical" href={canonical} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={path === "/" ? "website" : "article"} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />

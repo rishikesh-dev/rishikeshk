@@ -2,66 +2,90 @@
   {
     "slug": "journeo",
     "title": "Journeo",
-    "tagline": "No account. No cloud. Just you.",
     "description": "Private offline diary & mood tracker. No account. No cloud.",
     "featured": true,
     "accentColor": "#211a34",
-    "repo": "rishikesh-dev/journeo",
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rishikeshk.journeo",
-    "downloads": "500+ downloads",
+    "downloads": "500+",
     "screenshots": [
       {
-        "src": "/images/journeo.png",
+        "src": "/images/journeo.webp",
         "alt": "Journeo dashboard showing a daily insight and a weekly mood chart.",
         "backgroundSize": "129% auto",
         "backgroundPosition": "center 96%"
       },
       {
-        "src": "/images/journeo-analytics.png",
+        "src": "/images/journeo-analytics.webp",
         "alt": "Journeo analytics showing a seven-day mood trend.",
         "backgroundSize": "129% auto",
         "backgroundPosition": "center 96%"
       }
     ],
-    "tags": [],
-    "caseStudy": {
-      "label": "Featured app",
-      "headline": "Your mood, your story.",
-      "proof": [
-        "Offline-first",
-        "No account needed"
-      ]
-    }
+    "tags": [
+      "Offline-first",
+      "No account needed"
+    ],
+    "tagline": "Your mood, your story."
   },
   {
     "slug": "flowlens",
     "title": "FlowLens",
-    "tagline": "A BLoC inspector.",
-    "description": "A BLoC inspector.",
+    "description": "Trace and time nested operations in Dart.",
     "featured": false,
-    "accentColor": "#15161C",
+    "accentColor": "#54d7bd",
     "repo": "rishikesh-dev/flowlens",
-    "tags": [],
-    "hidden": true
+    "tagline": "In development",
+    "tags": [
+      "Dart",
+      "Tracing",
+      "Developer tools"
+    ]
   },
   {
     "slug": "fluttership",
     "title": "FlutterShip Pro",
-    "tagline": "A paid Flutter starter kit with Clean Architecture, BLoC, Firebase Auth, and RevenueCat.",
-    "description": "A paid Flutter starter kit with Clean Architecture, BLoC, Firebase Auth, and RevenueCat.",
+    "description": "A Flutter starter kit with sign-in and subscriptions.",
     "featured": false,
-    "accentColor": "#15161C",
+    "accentColor": "#42a5f5",
     "repo": "rishikesh-dev/fluttership",
-    "tags": []
+    "tags": [
+      "Clean Architecture",
+      "BLoC",
+      "Firebase Auth",
+      "RevenueCat"
+    ],
+    "tagline": "Starter kit"
+  },
+  {
+    "slug": "starlight",
+    "title": "StarLight",
+    "description": "Control MR Star LED strips offline over Bluetooth.",
+    "featured": false,
+    "accentColor": "#c2a1ff",
+    "repo": "rishikesh-dev/StarLight",
+    "tagline": "Open source",
+    "tags": [
+      "Flutter",
+      "Bluetooth LE",
+      "Apache 2.0"
+    ]
+  },
+  {
+    "slug": "revenuecat-bloc",
+    "title": "revenuecat_bloc",
+    "description": null,
+    "featured": false,
+    "tags": [],
+    "accentColor": "#42a5f5"
   },
   {
     "slug": "inveio",
     "title": "Inveio",
-    "tagline": "An AI-powered expense management app built with Flutter.",
-    "description": "An AI-powered expense management app built with Flutter.",
+    "description": "AI-powered expense management app built with Flutter — designed for Indian freelancers, consultants, small businesses, and contractors.",
     "featured": false,
-    "accentColor": "#15161C",
+    "accentColor": "#42a5f5",
     "repo": "rishikesh-dev/inveio",
-    "tags": []
+    "tags": [],
+    "hidden": true
   }
 ]

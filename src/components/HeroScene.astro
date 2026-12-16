@@ -185,7 +185,7 @@ const platformLayers = [-20, -15, -10, -5];
     --active-ink: var(--background);
   }
 
-  .tile:is(:focus-visible, [data-armed]) {
+  .tile:is(:focus-visible, :active) {
     --tile-top: var(--active-top);
     --tile-ink: var(--active-ink);
   }
@@ -213,7 +213,7 @@ const platformLayers = [-20, -15, -10, -5];
         box-shadow var(--lift-duration) var(--lift-ease);
     }
 
-    .tile:is(:focus-visible, [data-armed]) {
+    .tile:is(:focus-visible, :active) {
       --depth-scale: 6;
       --shadow-scale: 1.08;
       --shadow-blur: 25px;
@@ -257,45 +257,3 @@ const platformLayers = [-20, -15, -10, -5];
     .platform { width: 65%; }
   }
 </style>
-
-
-<script>
-  class PortfolioScene extends HTMLElement {
-    #armed?: HTMLAnchorElement;
-
-    connectedCallback() {
-      this.addEventListener('click', this.#handleClick);
-      document.addEventListener('pointerdown', this.#clearOutside);
-    }
-
-    disconnectedCallback() {
-      this.removeEventListener('click', this.#handleClick);
-      document.removeEventListener('pointerdown', this.#clearOutside);
-      this.#clear();
-    }
-
-    #clear() {
-      if (this.#armed) delete this.#armed.dataset.armed;
-      this.#armed = undefined;
-    }
-
-    #clearOutside = (event: PointerEvent) => {
-      if (event.pointerType !== 'touch' || !event.composedPath().includes(this)) this.#clear();
-    };
-
-    #handleClick = (event: MouseEvent) => {
-      if (!(event instanceof PointerEvent) || event.pointerType !== 'touch') return;
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.tile') : null;
-      if (!link || this.#armed === link) {
-        this.#clear();
-        return;
-      }
-      event.preventDefault();
-      this.#clear();
-      this.#armed = link;
-      link.dataset.armed = '';
-    };
-  }
-
-  customElements.define('portfolio-scene', PortfolioScene);
-</script>

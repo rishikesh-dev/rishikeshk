@@ -21,20 +21,26 @@ const { featured, projects, allRepos } = Astro.props.view;
     <ul class="project-grid">
       {projects.map((project, index) => (
         <li class:list={['project-tile', { dart: project.dart }]}
-            style={`--entry-order: ${Math.min(index, 6)}`}>
+            style={`--entry-order: ${index}; --edge: ${project.accentColor ?? "var(--language-color)"}`}>
           <div class="card-content">
             <div class="card-meta">
               {project.language && <span class="language">{project.language}</span>}
               {project.updated && <span class="updated">{project.updated}</span>}
             </div>
+            {project.tagline && <span class="category">{project.tagline}</span>}
             <h4>
               {project.href
                 ? <a class="card-target" href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a>
                 : project.title}
             </h4>
             {project.description && <p>{project.description}</p>}
+            {project.tags && project.tags.length > 0 && (
+              <ul class="tags">{project.tags.map(tag => <li>{tag}</li>)}</ul>
+            )}
             <div class="card-actions">
-              {project.github && <a class="action" href={project.github} target="_blank" rel="noopener noreferrer">{labels.github}</a>}
+              {project.github && <a class="action" aria-label={`View ${project.title} on GitHub`} href={project.github} target="_blank" rel="noopener noreferrer">{labels.github} <span aria-hidden="true">↗</span></a>}
+              {project.pubDevUrl && <a class="action" href={project.pubDevUrl} target="_blank" rel="noopener noreferrer">pub.dev</a>}
+              {project.playStoreUrl && <a class="action" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">{labels.playStore}</a>}
               {project.liveUrl && <a class="action" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Live</a>}
               {project.stars >= 5 && <span class="stars" aria-label={`${project.stars} stars`}>★ {project.stars}</span>}
             </div>
@@ -43,6 +49,10 @@ const { featured, projects, allRepos } = Astro.props.view;
       ))}
       <li class="project-tile" style={`--entry-order: ${Math.min(projects.length, 6)}`}>
         <div class="card-content see-all">
+          <svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="13" cy="10" r="4"/><circle cx="13" cy="38" r="4"/><circle cx="35" cy="10" r="4"/>
+            <path d="M13 14v20M35 14c0 16-22 5-22 19"/>
+          </svg>
           <a class="card-target" href={allRepos} target="_blank" rel="noopener noreferrer">See all on GitHub →</a>
         </div>
       </li>
@@ -70,7 +80,7 @@ const { featured, projects, allRepos } = Astro.props.view;
     min-height: 8rem;
     padding: 24px;
     border: 1px solid var(--line);
-    border-top-color: var(--language-color);
+    border-top-color: var(--edge, var(--language-color));
     border-radius: 20px;
     background: var(--surface);
   }
@@ -89,7 +99,18 @@ const { featured, projects, allRepos } = Astro.props.view;
   .language { display: inline-flex; align-items: center; gap: .5em; }
   .language::before { content: ''; border-radius: 50%; inline-size: .5em; block-size: .5em; background: var(--language-color); }
   .updated { margin-inline-start: auto; }
-  h4 { margin: 0; font: 530 28px/1.05 Newsreader, serif; overflow-wrap: anywhere; }
+  .category {
+    margin-top: .75rem;
+    color: var(--edge);
+    font: .75rem/1.4 'DejaVu Sans Mono', monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .25rem 0 .65rem; }
+  .tags li { padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .4rem; font-size: .78rem; color: #cdcdd6; }
+  h4 { margin: 0; font: 530 36px/1.05 Newsreader, serif; overflow-wrap: anywhere; }
+  .card-content p { overflow-wrap: anywhere; }
+  .tags li { overflow-wrap: anywhere; min-width: 0; }
   .card-target { color: var(--text); text-decoration: none; }
   .card-target::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .card-target:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 20px; }
@@ -120,18 +141,23 @@ const { featured, projects, allRepos } = Astro.props.view;
     text-decoration: none;
     cursor: pointer;
   }
+  .card-meta:empty, .card-actions:empty { display: none; }
+  .action:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .stars { margin-inline-start: auto; color: var(--muted); }
-  .see-all { justify-content: center; }
+  .see-all { justify-content: center; align-items: center; color: var(--muted); border-style: dashed; }
+  .action { gap: .6rem; }
+  .action:hover { border-color: var(--edge); }
+  .action span { color: var(--edge); }
   .see-all a { color: var(--accent); font: .9rem/1.5 'DejaVu Sans Mono', monospace; }
 
-  @media (width < 768px) { .project-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (width < 768px) { .card-content { padding: 18px; } .project-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: no-preference) {
     .card-content { transition: transform 300ms cubic-bezier(.2, .9, .3, 1.1); }
     .card-content::before { transition: opacity 300ms cubic-bezier(.2, .9, .3, 1.1); }
     .card-content:is(:hover, :focus-within) { transform: translateY(-6px); }
     .card-content:is(:hover, :focus-within)::before { opacity: 1; }
     [data-project-grid-entered] .project-tile { animation: project-rise 700ms cubic-bezier(.2, .9, .3, 1.1) calc(80ms * var(--entry-order)) backwards; }
-    .project-tile:focus-within { animation: none; }
+    [data-project-grid-entered] .project-tile:focus-within { animation: none; }
     @keyframes project-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   }
 </style>

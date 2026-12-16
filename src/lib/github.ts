@@ -23,57 +23,63 @@ function repositoryMetadata(value: unknown, repo: string): Repository | undefine
 }
 
 export async function loadRepositoryMetadata(repos: readonly string[], warn = console.warn) {
-  const dir = '.cache/github';
+  const cache = '.cache/github.json';
+  type Snapshot = { etag?: string; metadata: Repository };
+  let previous: Record<string, Snapshot> = {};
+  try {
+    previous = JSON.parse(await readFile(cache, 'utf8')) ?? {};
+  } catch {
+    // A cold or unreadable cache just requires a full response.
+  }
+  if (import.meta.env.DEV) {
+    return new Map(repos.map(repo => {
+      const key = repo.toLowerCase();
+      return [key, repositoryMetadata(previous[key]?.metadata, key)] as const;
+    }));
+  }
+  const next: Record<string, Snapshot> = {};
   const keys = [...new Set(repos.map((repo) => repo.toLowerCase()))];
   const token = process.env.GITHUB_TOKEN?.trim();
 
   const entries = await Promise.all(keys.map(async (repo) => {
-    const cache = `${dir}/${repo.replace('/', '%2F')}.json`;
+    const saved = previous[repo];
+    const cached = repositoryMetadata(saved?.metadata, repo);
     try {
       const response = await fetch(`https://api.github.com/repos/${repo}`, {
         headers: {
           Accept: 'application/vnd.github+json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(cached && saved.etag ? { 'If-None-Match': saved.etag } : {}),
         },
         redirect: 'error',
         signal: AbortSignal.timeout(8_000),
       });
-      let metadata: Repository | undefined;
-      let unavailable: string | undefined;
-      if (response.status === 404) unavailable = 'repository is missing or private';
-      else if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      else {
-        const item = await response.json();
-        if (item.private !== false) unavailable = 'repository is private';
-        else if (item.archived) unavailable = 'repository is archived';
-        else {
-          metadata = repositoryMetadata(item, repo);
-          if (!metadata) unavailable = 'repository metadata is invalid';
-        }
+      if (response.status === 304 && cached) {
+        next[repo] = saved;
+        return [repo, cached] as const;
       }
-
-      try {
-        await mkdir(dir, { recursive: true });
-        const staged = `${cache}.${randomUUID()}.tmp`;
-        await writeFile(staged, JSON.stringify(metadata ?? null));
-        await rename(staged, cache);
-      } catch {
-        warn(`GitHub metadata for ${repo}: could not update the local cache.`);
-      }
-      if (unavailable) warn(`GitHub metadata for ${repo}: ${unavailable}; rendering without GitHub information.`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const item = await response.json();
+      if (item.private !== false) throw new Error('private repository');
+      if (item.archived) throw new Error('archived repository');
+      const metadata = repositoryMetadata(item, repo);
+      if (!metadata) throw new Error('invalid metadata');
+      next[repo] = { etag: response.headers.get('etag') ?? undefined, metadata };
       return [repo, metadata] as const;
     } catch (error) {
-      let cached: Repository | undefined;
-      try {
-        cached = repositoryMetadata(JSON.parse(await readFile(cache, 'utf8')), repo);
-      } catch {
-        // An absent or invalid snapshot leaves the original project entry intact.
-      }
       const reason = error instanceof Error ? error.message : String(error);
-      warn(`GitHub metadata for ${repo}: ${reason}; ${cached ? 'using cached metadata' : 'rendering without GitHub information'}.`);
-      return [repo, cached] as const;
+      warn(`GitHub metadata for ${repo}: ${reason}; rendering without GitHub information.`);
+      return [repo, undefined] as const;
     }
   }));
+  try {
+    await mkdir('.cache', { recursive: true });
+    const staged = `${cache}.${randomUUID()}.tmp`;
+    await writeFile(staged, JSON.stringify(next));
+    await rename(staged, cache);
+  } catch {
+    warn('GitHub metadata: unable to save .cache/github.json');
+  }
   return new Map(entries);
 }
 

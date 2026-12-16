@@ -12,7 +12,7 @@ async function readSources(read: (file: ContentFile) => Promise<string>): Promis
 }
 
 export async function loadContent(root: URL, warn: (message: string) => void) {
-  const repo = process.env.CONTENT_REPO?.trim() || 'rishikesh-dev/portfolio-content';
+  const repo = process.env.CONTENT_REPO?.trim();
   const branch = process.env.CONTENT_BRANCH?.trim() || 'main';
   const cacheDir = new URL('.cache/content/', root);
   const cacheKey = createHash('sha256').update(JSON.stringify([repo, branch])).digest('hex');
@@ -23,17 +23,24 @@ export async function loadContent(root: URL, warn: (message: string) => void) {
     if (error.code === 'ENOENT') return undefined;
     throw error;
   });
+  const localProjects = await readFile(new URL('src/content/projects.json', root), 'utf8');
   const validateSnapshot = (sources: Sources, directory?: string): Content => {
-    const content = validateContent(sources, directory);
+    const content = validateContent({ ...sources, 'projects.json': localProjects }, directory);
     readCaretVersions(pubspec, content.skills.map(({ name }) => name));
     return content;
   };
+
+  if (!repo) {
+    const sources = await readSources(file => readFile(new URL('src/content/' + file, root), 'utf8'));
+    return { content: validateSnapshot(sources), source: 'local' } as const;
+  }
 
   try {
     if (!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(repo)) throw new Error('CONTENT_REPO must be in owner/name format');
     const signal = AbortSignal.timeout(8_000);
     const raw = `https://raw.githubusercontent.com/${repo}/refs/heads/${branch.split('/').map(encodeURIComponent).join('/')}`;
     const sources = await readSources(async (file) => {
+      if (file === 'projects.json') return localProjects;
       const response = await fetch(`${raw}/${file}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         redirect: 'error',

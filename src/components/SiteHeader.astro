@@ -4,9 +4,13 @@ import { sections } from '../data/site';
 interface Props { name: string }
 const { name } = Astro.props;
 ---
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-header shell" id="top">
   <a class="wordmark" href="#top">{name.toUpperCase()}</a>
-  <button class="menu-toggle" type="button" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
+  <nav class="desktop-nav" aria-label="Main">
+    {sections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+  <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false">Menu</button>
 </header>
 
 <dialog id="mobile-menu" aria-label="Menu">
@@ -21,7 +25,22 @@ const { name } = Astro.props;
 </dialog>
 
 <style>
+  .skip {
+    position: fixed;
+    inset: .5rem auto auto .5rem;
+    z-index: 20;
+    transform: translateY(-160%);
+    background: var(--surface);
+    color: var(--text);
+    padding: .85rem 1rem;
+  }
+  .skip:focus { transform: none; }
+  :global(html:has(#mobile-menu[open])) { overflow: hidden; }
+  .menu-inner { overflow-y: auto; }
   .site-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -76,7 +95,7 @@ const { name } = Astro.props;
   .menu-close { justify-self: end; }
   ul { display: grid; gap: 0.3rem; list-style: none; margin: 0; padding: 0; }
 
-  nav a {
+  dialog nav a {
     display: flex;
     align-items: center;
     min-block-size: 56px;
@@ -89,10 +108,23 @@ const { name } = Astro.props;
     text-decoration: none;
   }
 
-  nav a:hover { color: var(--accent); }
+  .desktop-nav { display: flex; gap: clamp(1.5rem, 3vw, 3rem); align-items: center; }
+  .desktop-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: .95rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .desktop-nav a:last-child { color: var(--text); }
+  .desktop-nav a:last-child::after { content: '↗' / ''; margin-left: .45rem; color: var(--accent); }
+  .desktop-nav a:is(:hover, :focus-visible), nav a:hover { color: var(--accent); }
 
   @media (width < 768px) {
     .site-header { padding-block: 0.65rem; }
+    .desktop-nav { display: none; }
     .menu-toggle[data-ready] { display: inline-block; }
   }
 </style>

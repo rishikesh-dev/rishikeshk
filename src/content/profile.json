@@ -8,18 +8,18 @@
   "availabilityText": "Open to remote Flutter roles",
   "headlines": {
     "hero": {
-      "text": "Flutter apps with",
-      "accent": "purpose.",
-      "description": "I build high-quality, cross-platform apps with Flutter that solve real problems."
+      "text": "I build and ship",
+      "accent": "Flutter apps.",
+      "description": "I built Journeo, a private mood diary with 500+ downloads on Google Play."
     },
     "about": {
       "text": "Real products.",
       "accent": "Real users.",
-      "description": "Self-taught Flutter developer from Kerala. I build it, ship it, and keep it running."
+      "description": "Self-taught Flutter developer from Kerala. I build, ship and maintain my own apps."
     },
     "contact": {
-      "text": "Let's build",
-      "accent": "something."
+      "text": "Let’s build",
+      "accent": "together."
     }
   },
   "links": {
@@ -29,18 +29,18 @@
     "resume": "/resume.pdf"
   },
   "receiptLines": [
-    "1x Self-taught Flutter developer",
-    "1x App live on Google Play (Journeo) ... 500+ downloads",
-    "1x Package on pub.dev (revenuecat_bloc)",
-    "Stack: BLoC, Hive, RevenueCat, Firebase, fl_chart, GoRouter"
+    "01  Journeo · 500+ downloads",
+    "02  FlutterShip Pro · Starter kit",
+    "03  StarLight · Open source",
+    "04  FlowLens · In development"
   ],
   "receipt": {
-    "name": "RICHI K — FLUTTER DEVELOPER",
+    "name": "RISHIKESH K — FLUTTER DEVELOPER",
     "location": "KERALA, INDIA",
-    "total": "TOTAL: real products, real users.",
+    "total": "TOTAL  4 projects",
     "stamp": "OPEN TO REMOTE ROLES",
     "printing": "NOW PRINTING",
-    "printingDetail": " — FlowLens, a BLoC inspector"
+    "printingDetail": " — FlowLens, a Dart tracing tool"
   },
   "boardingPassFields": [
     {
@@ -71,11 +71,11 @@
   ],
   "contactEmailSubject": "Flutter developer role",
   "skillsCopy": {
-    "headline": "What I build with.",
-    "description": "Every line below is in a real app."
+    "headline": "Flutter in practice.",
+    "description": "The packages I use in real apps."
   },
   "meta": {
-    "description": "Rishikesh K (Richi), a self-taught Flutter developer from Kerala, India. Open to remote Flutter roles.",
+    "description": "Explore Rishikesh K’s Flutter apps, developer tools and open-source work, including Journeo, an offline mood diary. Available for remote Flutter roles.",
     "title": "Rishikesh K · Flutter developer",
     "url": "https://rishikeshk.vercel.app",
     "ogImage": "/og.png"

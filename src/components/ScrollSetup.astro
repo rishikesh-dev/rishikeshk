@@ -181,7 +181,7 @@
     const link = event.target instanceof Element
       ? event.target.closest<HTMLAnchorElement>('a[href^="#"]:not([download])')
       : null;
-    if (!link?.hash || (link.target && link.target !== '_self')) return;
+    if (!link?.hash || link.hash === '#main' || (link.target && link.target !== '_self')) return;
 
     const id = link.hash.slice(1);
     const target = document.getElementById(id);
@@ -194,7 +194,7 @@
     lenis.scrollTo(marker ?? target, {
       duration: 1.2,
       easing: easeOut,
-      onComplete: () => target.querySelector<HTMLElement>('h2[tabindex="-1"]')?.focus({ preventScroll: true }),
+      onComplete: () => target.querySelector<HTMLElement>('h2[tabindex="-1"], .wordmark')?.focus({ preventScroll: true }),
     });
   });
 

@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { project, order } = Astro.props;
-const study = project.caseStudy ?? { label: 'Featured app', headline: project.tagline, proof: [] };
+const study = { headline: project.tagline ?? project.title, proof: project.tags ?? [] };
 const screenshots = project.screenshots ?? [];
 const titleId = `case-study-${project.slug}`;
 ---
@@ -16,9 +16,10 @@ const titleId = `case-study-${project.slug}`;
   <article class="case-study" data-project-card aria-labelledby={titleId} style={`--case-tint:${project.accentColor}; --case-order:${order}`}>
     <div class="case-body">
       <div class="case-copy" data-reveal style="--reveal-order:calc(var(--case-order) + 1)">
-        <p class="eyebrow mono">{study.label}</p>
+        <p class="eyebrow mono">{project.title} · Featured app</p>
         <h3 id={titleId}><a class="case-link" href={`/work/${project.slug}`}>{study.headline}</a></h3>
         {project.description && <p class="description">{project.description}</p>}
+        <a class="detail" href={`/work/${project.slug}`}>Case study →</a>
         {project.playStoreUrl && (
           <a class="store-link" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">{labels.playStore}</a>
         )}
@@ -47,7 +48,7 @@ const titleId = `case-study-${project.slug}`;
     {(project.downloads || study.proof.length > 0) && (
       <div class="proof-bar" data-reveal style="--reveal-order:calc(var(--case-order) + 3)">
         <ul class="proof-points mono">
-          {project.downloads && <li>{project.downloads}</li>}
+          {project.downloads && <li>{project.downloads} downloads</li>}
           {study.proof.map((point) => <li>{point}</li>)}
         </ul>
       </div>
@@ -86,6 +87,7 @@ const titleId = `case-study-${project.slug}`;
     text-wrap: balance;
   }
 
+  .detail { display: inline-flex; min-height: 44px; align-items: center; margin: 0 1rem 1rem 0; color: inherit; text-underline-offset: .25em; }
   .case-link { color: inherit; text-decoration: none; }
   .case-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
 
@@ -151,6 +153,10 @@ const titleId = `case-study-${project.slug}`;
   }
 
   .phone-stage--single .phone--front { grid-column: 4 / 10; }
+
+  @media (scripting: enabled) {
+    .phone-stage:not([data-loaded]) .phone-screen { background-image: none; }
+  }
 
   .phone-screen {
     aspect-ratio: 620 / 1120;
@@ -228,3 +234,20 @@ const titleId = `case-study-${project.slug}`;
     .proof-bar { border-radius: 1.4rem; padding: 0.75rem; }
   }
 </style>
+
+<script>
+  // Start loading the screens just before the phone mockups enter view.
+  const stages = document.querySelectorAll('[data-phone-reveal]');
+  if ('IntersectionObserver' in window) {
+    const screens = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-loaded', '');
+        screens.unobserve(entry.target);
+      }
+    }, { rootMargin: '180px 0px' });
+    stages.forEach(stage => screens.observe(stage));
+  } else {
+    stages.forEach(stage => stage.setAttribute('data-loaded', ''));
+  }
+</script>

@@ -51,8 +51,7 @@ const headline = profile.headlines.about;
   :global(#about) {
     display: grid;
     align-items: center;
-    block-size: 100svh;
-    min-block-size: 0;
+    min-block-size: 100svh;
     padding-block: clamp(1.5rem, 4svh, 3.25rem);
   }
 
@@ -69,9 +68,19 @@ const headline = profile.headlines.about;
   }
 
   .about-copy .about-label {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
     margin: 0 0 1.15rem;
     color: var(--muted);
     font: 0.875rem/1.5 'DejaVu Sans Mono', monospace;
+  }
+
+  .about-label::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    background: var(--accent);
   }
 
   h2 {
@@ -91,9 +100,11 @@ const headline = profile.headlines.about;
   .headline-mask:nth-child(2) { color: var(--accent); }
 
   .about-copy .about-description {
+    color: #c4c4cf;
+    text-wrap: pretty;
     max-inline-size: 42ch;
     margin: clamp(0.85rem, 2.5vw, 1.6rem) 0 clamp(1rem, 2.5vw, 1.75rem);
-    font-size: clamp(0.875rem, 1.35vw, 1.125rem);
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
     line-height: 1.5;
   }
 
@@ -256,7 +267,7 @@ const headline = profile.headlines.about;
     .receipt-shell { transform: none; }
     .receipt-slot { height: 0.65rem; }
     .receipt-slot::after { inset-block-start: 0.19rem; height: 0.14rem; }
-    .receipt-paper { font-size: clamp(0.66rem, 2.85vw, 0.8rem); line-height: 1.3; padding: 0.7rem 0.85rem; }
+    .receipt-paper { font-size: clamp(.75rem, 3.1vw, .85rem); line-height: 1.3; padding: 0.7rem 0.85rem; }
     .receipt-items { margin-block: 0.5rem; padding-block: 0.5rem; gap: 0.3rem; }
     .receipt-stamp { margin-block: 0.65rem 0.25rem; }
   }
@@ -275,6 +286,19 @@ const headline = profile.headlines.about;
   const animated = matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
 
   if (section && layout && animated.matches) {
+    // Release the entrance styles once the last sheet has finished printing.
+    const sheet = layout.querySelector('.receipt-paper--secondary');
+    function settle() {
+      delete layout!.dataset.aboutReady;
+      delete layout!.dataset.aboutPlay;
+    }
+    sheet?.addEventListener('animationend', event => {
+      if (event.target === sheet) settle();
+    });
+    layout.addEventListener('focusin', () => {
+      observer.disconnect();
+      settle();
+    }, { once: true });
     layout.dataset.aboutReady = '';
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -286,8 +310,7 @@ const headline = profile.headlines.about;
     animated.addEventListener('change', ({ matches }) => {
       if (matches) return;
       observer.disconnect();
-      delete layout.dataset.aboutReady;
-      delete layout.dataset.aboutPlay;
+      settle();
     });
     window.addEventListener('pagehide', () => observer.disconnect());
     window.addEventListener('pageshow', ({ persisted }) => {

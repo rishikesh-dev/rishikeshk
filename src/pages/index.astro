@@ -35,7 +35,7 @@ const dependencies = skills.map((pkg) => ({ ...pkg, version: versions.get(pkg.na
     <PageMotion />
     <ScrollSetup />
     <SiteHeader name={profile.name} />
-    <main>
+    <main id="main" tabindex="-1">
       <HeroOverlap view={view}>
         <section class="hero shell" aria-labelledby="hero-title">
           <div class="hero-copy">
@@ -58,3 +58,24 @@ const dependencies = skills.map((pkg) => ({ ...pkg, version: versions.get(pkg.na
     </main>
   </body>
 </html>
+
+<style>
+  main:focus { outline: none; }
+  @media (width < 365px) {
+    .hero-actions .button { width: 100%; }
+  }
+  .hero { padding-block: 7rem 3rem; }
+  .hero h1 { font-size: clamp(2.4rem, 5.1vw, 5.9rem); line-height: 1.04; }
+  .hero h1 em { display: block; }
+  .hero-description { max-inline-size: 42ch; text-wrap: pretty; }
+  .hero-actions .button { gap: .6rem; }
+  .hero-actions .button::after { content: '↓' / ''; }
+  .hero-actions .button-primary::after { content: '↘' / ''; }
+  @media (width < 768px) {
+    .hero { align-content: center; padding-block: 5.75rem 1rem; gap: .75rem; }
+    .hero h1 { max-inline-size: none; font-size: clamp(2rem, 12vw, 4rem); margin: 1.25rem 0 1rem; }
+    .hero-description { margin-bottom: 1.4rem; line-height: 1.55; }
+    .hero-actions { gap: .55rem; }
+    .hero-actions .button { padding-inline: .75rem; font-size: .875rem; gap: .35rem; }
+  }
+</style>
