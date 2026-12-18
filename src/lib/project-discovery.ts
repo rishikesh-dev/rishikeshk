@@ -1,3 +1,4 @@
+import { readStudy } from './readme-study.ts';
 import type { Content } from './content-schema';
 
 type Project = Content['projects'][number];
@@ -10,7 +11,7 @@ type Listing = {
   archived: boolean;
 };
 
-export async function discover(owner: string, request = fetch): Promise<Listing[]> {
+export async function discover(owner: string, request = fetch, pinned = new Set<string>()): Promise<Listing[]> {
   const token = process.env.GITHUB_TOKEN?.trim();
   const signal = AbortSignal.timeout(8000);
   const projects: Listing[] = [];
@@ -30,7 +31,9 @@ export async function discover(owner: string, request = fetch): Promise<Listing[
     if (!Array.isArray(rows)) throw new Error('invalid GitHub response');
     for (const row of rows) {
       if (row.private !== false || row.archived !== false || !Array.isArray(row.topics)) continue;
-      if (!row.topics.includes('portfolio') || !/^[\w.-]+$/.test(row.name)) continue;
+      if (!/^[\w.-]+$/.test(row.name)) continue;
+      if (!pinned.has(row.full_name.toLowerCase()) &&
+          !row.topics.some(t => ['portfolio','portfolio-featured','portfolio-case-study'].includes(t))) continue;
       if (row.full_name.toLowerCase() !== `${owner}/${row.name}`.toLowerCase()) continue;
       projects.push(row);
     }
@@ -40,30 +43,52 @@ export async function discover(owner: string, request = fetch): Promise<Listing[
 
 export async function projectCatalog(local: Project[], owner: string, request = fetch): Promise<Project[]> {
   try {
-    const listings = await discover(owner, request);
-    const slugs = new Set(local.map(p => p.slug));
-    const repos = new Set(local.map(p => p.repo?.toLowerCase()));
+    const pinned = new Set(local.flatMap(p => p.repo && !p.hidden ? [p.repo.toLowerCase()] : []));
+    const listings = await discover(owner, request, pinned);
+    // GitHub returns the most recently pushed repository first.
     const result = [...local];
-    for (const item of listings) {
-      const slug = item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const repo = item.full_name.toLowerCase();
-      // Reserve local slugs even for hidden entries and the repo-less featured app.
-      if (!slug || slugs.has(slug) || repos.has(repo)) continue;
-      const description = item.description?.trim();
+    let promoted: Project | undefined;
+    const entries = await Promise.all(listings.map(async item => {
+      const repo = item.full_name;
+      const existing = local.find(p => p.repo?.toLowerCase() === repo.toLowerCase());
+      const slug = existing?.slug ?? item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!slug || existing?.hidden || (!existing && local.some(p => p.slug === slug))) return;
+      let study = readStudy('', repo);
+      try {
+        const response = await request(new URL('https://api.github.com/repos/' + repo + '/readme'), {
+          headers: { Accept: 'application/vnd.github.raw+json',
+            ...(process.env.GITHUB_TOKEN ? { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN } : {}) },
+          redirect: 'error', signal: AbortSignal.timeout(8000),
+        });
+        if (response.ok) study = readStudy(await response.text(), repo);
+      } catch { console.warn('README unavailable for ' + repo); }
+      const description = existing?.description || item.description?.trim() || study.summary;
       if (!description) {
-        console.warn(`Projects: skipping ${repo} without a description. Add one on GitHub or in projects.json.`);
-        continue;
+        console.warn('Skipping ' + repo + ': add a GitHub description or README.');
+        return;
       }
-      slugs.add(slug);
-      repos.add(repo);
-      result.push({
-        slug, title: item.name, description, repo: item.full_name,
-        tags: item.topics.filter(topic => topic !== 'portfolio').slice(0, 4),
-        featured: false, hidden: false, tagline: undefined, accentColor: undefined,
-        screenshots: undefined, downloads: undefined, playStoreUrl: undefined,
-        pubDevUrl: undefined, liveUrl: undefined,
-      });
+      const promote = item.topics.includes('portfolio-featured');
+      if (existing && !promote && !study.screenshots.length && !study.features.length) return;
+      const project: Project = {
+        slug, title: item.name, description, repo, discovered: true,
+        tags: item.topics.filter(t => !t.startsWith('portfolio')).slice(0,4),
+        featured:false, hidden:false, tagline:undefined, accentColor:'#211a34',
+        playStoreUrl:undefined, downloads:undefined, pubDevUrl:undefined, liveUrl:undefined,
+        ...existing,
+        screenshots:existing?.screenshots?.length ? existing.screenshots : study.screenshots,
+        highlights:study.features,
+      };
+      return {project, existing, promote};
+    }));
+    for (const entry of entries) {
+      if (!entry) continue;
+      const {project, existing, promote} = entry;
+      if (existing) result[result.indexOf(existing)] = project;
+      else if (!result.some(p => p.slug === project.slug)) result.push(project);
+      else continue;
+      if (promote && !promoted) promoted = project;
     }
+    if (promoted) return [{...promoted, featured:true}, ...result.filter(p => p !== promoted)];
     return result;
   } catch (error) {
     console.warn('Projects: GitHub discovery failed. Using local projects.', error instanceof Error ? error.message : error);

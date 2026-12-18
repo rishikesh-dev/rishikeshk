@@ -1,11 +1,7 @@
 import type { Content } from './content-schema';
 import { loadRepositoryMetadata, updatedLabel } from './github';
 
-import { projectCatalog } from './project-discovery';
-
-let devCatalog: Promise<Content['projects']> | undefined;
-
-function visibleProjects(projects: Content['projects']) {
+export function visibleProjects(projects: Content['projects']) {
   const seen = new Set<string>();
   return projects.filter(({ slug, hidden }) => {
     if (hidden || seen.has(slug)) return false;
@@ -16,16 +12,12 @@ function visibleProjects(projects: Content['projects']) {
 
 export function featuredProjects(projects: Content['projects']) {
   const candidate = visibleProjects(projects).find(({ featured }) => featured);
-  return candidate?.screenshots?.length ? [candidate] : [];
+  return candidate && (candidate.discovered || candidate.screenshots?.length) ? [candidate] : [];
 }
 
 export async function projectsView(content: Content) {
   const allRepos = new URL(content.profile.links.github);
-  const owner = allRepos.pathname.split('/')[1];
-  const catalog = await (import.meta.env.DEV
-    ? devCatalog ??= projectCatalog(content.projects, owner)
-    : projectCatalog(content.projects, owner));
-  const visible = visibleProjects(catalog);
+  const visible = visibleProjects(content.projects);
   const featured = featuredProjects(visible);
   const requestedFeatured = visible.find(({ featured }) => featured);
   if (requestedFeatured && !featured.length) {
@@ -40,14 +32,14 @@ export async function projectsView(content: Content) {
 
   const projects = grid.map((project) => {
     const repo = project.repo ? metadata.get(project.repo.toLowerCase()) : undefined;
-    const github = repo?.html_url ?? (project.repo && !content.projects.includes(project)
+    const github = repo?.html_url ?? (project.repo && project.discovered
       ? 'https://github.com/' + project.repo : undefined);
     return {
       ...project,
       dart: repo?.language?.toLowerCase() === 'dart',
       language: repo?.language,
       github,
-      href: github ?? project.pubDevUrl ?? project.liveUrl ?? project.playStoreUrl,
+      href: '/work/' + project.slug,
       stars: repo?.stargazers_count ?? 0,
       updated: updatedLabel(repo?.pushed_at, now),
     };

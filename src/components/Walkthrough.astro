@@ -1,0 +1,180 @@
+---
+import type { Content } from '../lib/content-schema';
+import journeo from '../content/studies/journeo.json';
+interface Props { project: Content['projects'][number]; name: string }
+const { project, name } = Astro.props;
+const screens = project.screenshots ?? [];
+const original = project.slug === 'journeo';
+const sections = original ? journeo.sections : screens.map((screen,i) => ({
+  heading: screens.length <= 3 && screen.alt.length <= 12 ? screen.alt : String(i+1).padStart(2,'0'),
+  body: i === 0 ? project.description : project.highlights?.[i-1] ?? screen.alt,
+}));
+const link = project.playStoreUrl || project.liveUrl || project.pubDevUrl || (project.repo && 'https://github.com/' + project.repo);
+const label = project.playStoreUrl ? 'Google Play' : project.liveUrl ? 'Live app' : project.pubDevUrl ? 'pub.dev' : 'GitHub';
+---
+<main class:list={['journeo',{generated:!original}]}>
+  <header class="shell">
+    <a class="brand" href="/">{name.toUpperCase()}</a>
+    <a href="/#projects">← Back to projects</a>
+  </header>
+  <div class="track">
+    <section class="stage shell" aria-label={project.title + " walkthrough"}>
+      <div class="copy">
+        <small>{original ? 'Flutter · Android' : 'Case study'}</small>
+        <h1>{project.title}<span>.</span></h1>
+        <div class="lines" aria-live="polite">
+          {sections.map(({body}, i) => <p aria-hidden={i !== 0}>{body}</p>)}
+        </div>
+        <div class="actions">
+          {link && <a class="button button-primary" href={link}>{label} ↗</a>}
+          {project.downloads && <span>{project.downloads} downloads</span>}
+        </div>
+      </div>
+      <div class="demo">
+        <div class="orbit">
+          <div class="phone">
+            {screens.map(({src,alt},i) => <img draggable="false" src={src} alt={alt} width="800" height="1731" aria-hidden={i !== 0} />)}
+          </div>
+        </div>
+        {screens.length > 1 && <div class="picker" role="group" aria-label="Preview screen">
+          {sections.map(({heading},i) => <button type="button" aria-pressed={i === 0}>{heading}</button>)}
+        </div>}
+      </div>
+      <a class="scroll" href="#privacy">↓ Scroll to explore</a>
+    </section>
+  </div>
+  <section id="privacy" class="shell">
+    {original ? <>
+    <small>Offline first</small>
+    <h2>For your eyes <span>only.</span></h2>
+    <p>{journeo.decision}</p>
+    </> : <>
+      {!!project.highlights?.length && <><h2>Features<span>.</span></h2>{project.highlights.map(line => <p>{line}</p>)}</>}
+      <p>{project.tags?.join(' · ')}</p>
+    </>}
+    <a href="/#projects">← Back to projects</a>
+  </section>
+</main>
+<style>
+  .generated .picker { max-width:100%; }
+  .generated h1 { font-size:clamp(2.6rem,7vw,7rem); overflow-wrap:anywhere; }
+  .generated .phone img { inset:0; width:100%; height:100%; object-fit:contain; }
+  .generated .phone::after { display:none; }
+  .generated .picker { flex-wrap:wrap; justify-content:center; border-radius:1.5rem; }
+  .generated button { min-width:44px; padding-inline:.8rem; }
+  .generated .demo,.generated .copy { min-width:0; overflow-wrap:anywhere; }
+  .generated #privacy p { max-width:45ch; margin:1rem auto; }
+
+  .journeo { overflow: clip; }
+  header, .actions, .picker { display: flex; align-items: center; }
+  header { justify-content: space-between; height: 76px; position: relative; z-index: 2; }
+  a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); font-size: .94rem; }
+  a:not(.button):hover { color: var(--accent); }
+  .brand { font-weight: 750; letter-spacing: .08em; color: var(--text); }
+  .stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: calc(100svh - 76px); padding: 2rem 0 5rem; }
+  .copy { z-index: 1; padding-inline-start: 4vw; }
+  small, .scroll { font: .875rem/1.5 'DejaVu Sans Mono', monospace; }
+  small { display: flex; align-items: center; gap: .85rem; color: var(--muted); }
+  small::before { content:''; height:2px; width:2rem; background:var(--accent); }
+  h1,h2 { margin: .22em 0 .08em; font: 530 clamp(5rem,10vw,10.75rem)/1 Newsreader,serif; letter-spacing: -.075em; }
+  h1 span,h2 span { color:var(--accent); }
+  p { color: #c4c4cf; line-height: 1.55; font-size: clamp(1rem,1.4vw,1.25rem); margin:0; }
+  .lines { display:grid; max-width: 27rem; }
+  .lines p { grid-area: 1/1; }
+  [aria-hidden=true] { opacity:0; }
+  .actions .button-primary { color:var(--background); }
+  .actions { margin-top: 2rem; gap:1.25rem; color:var(--muted); font-size:.9rem; }
+  .demo { position:relative; display:grid; justify-items:center; gap: 1.75rem; }
+  .orbit { position:relative; width:min(24vw,32svh,340px); isolation:isolate; }
+  .orbit::before,.orbit::after { content:''; position:absolute; inset:50% auto auto 50%; translate:-50% -50%; width:185%; aspect-ratio:1; border-radius:50%; z-index:-1; pointer-events:none; }
+  .orbit::before { background: radial-gradient(ellipse,#6041a580,transparent 69%); width:310%; }
+  .orbit::after { border:1px solid #a693ff27; box-shadow:0 0 0 4vw #997bff06,0 0 0 8vw #997bff05; }
+  .phone { cursor:grab; position:relative; aspect-ratio: 620 / 1120; border-radius: 12% / 6.6%; background:#182226; overflow:hidden; box-shadow:0 0 0 5px #0b0c10,0 0 0 7px #565264,0 30px 65px #000a; touch-action:pan-y pinch-zoom; }
+  .phone:active { cursor:grabbing; }
+  .phone img { pointer-events:none; user-select:none; position:absolute; width:129%; height:auto; left:-14.5%; bottom:-1.48%; }
+  .phone::after { pointer-events:none; content:''; position:absolute; top:0; left:35%; width:30%; height:2.2%; background:#0b0c10; border-radius:0 0 10px 10px; }
+  .picker { position:relative; border:1px solid var(--line); border-radius: 99px; background:var(--surface); padding:4px; }
+  button { min-height:44px; min-width:6.5rem; font: 550 .9rem Inter,sans-serif; color:var(--muted); border:0; cursor:pointer; background:transparent; border-radius:99px; }
+  button[aria-pressed=true] { color:var(--text); background:#37304f; box-shadow:inset 0 0 0 1px #a693ff55; }
+  button:hover { color:white; }
+  .scroll { position:absolute; bottom:1.25rem; left:4vw; }
+  #privacy { text-align:center; padding:clamp(5rem,15vh,12rem) 0; border-top:1px solid var(--line); }
+  #privacy small { justify-content:center; }
+  h2 { font-size:clamp(3.5rem,7vw,8rem); }
+  #privacy a { margin-top:2rem; color:var(--accent); }
+  @media(max-width:767px) {
+    header { height:60px; }
+    header a { font-size:.79rem; }
+    .stage { grid-template-columns:1fr; align-content:center; min-height:calc(100svh - 60px); padding:1.2rem 0 2rem; gap:2rem; }
+    .copy { padding:0; }
+    h1 { font-size:clamp(4rem,18vw,6rem); }
+    .lines p { font-size:1rem; }
+    .actions { gap:1rem; margin-top:1rem; font-size:.8rem; }
+    .actions a { font-size:.85rem; padding:.6rem .9rem; }
+    .orbit { width:min(52vw,23svh,250px); }
+    .demo { gap:1.3rem; }
+    .scroll { display:none; }
+    .picker { padding:2px; }
+    small { font-size:.78rem; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .track.ready { height:calc(180svh - 76px); }
+    .ready .stage { position:sticky; top:0; }
+    .lines p,.phone img { transition:opacity .4s ease,translate .5s cubic-bezier(.2,.8,.2,1); }
+    .lines [aria-hidden=true] { translate:0 8px; }
+    .phone [aria-hidden=true] { translate:5% 0; }
+    button { transition:background .25s,color .25s; }
+    .ready .orbit { transform:perspective(1200px) rotateY(calc((var(--p,0) - .5) * 12deg)) scale(calc(1 + var(--zoom,0) * .065)); }
+    .ready .orbit::after { scale:calc(1 + var(--p,0) * .18); }
+  }
+</style>
+<script>
+  const track = document.querySelector<HTMLElement>('.track');
+  const stage = track?.querySelector<HTMLElement>('.stage');
+  if (track && stage) {
+    const buttons = [...stage.querySelectorAll('button')];
+    const phone = stage.querySelector<HTMLElement>('.phone')!;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let current = 0;
+    let chapter = 0;
+    function show(index: number) {
+      current = index;
+      buttons.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
+      for (const selector of ['.phone img','.lines p']) {
+        stage?.querySelectorAll(selector).forEach((el,i) => el.setAttribute('aria-hidden', String(i !== index)));
+      }
+    }
+    buttons.forEach((button,i) => {
+      button.onclick = () => show(i);
+      button.onkeydown = event => {
+        if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        show((current + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length);
+        buttons[current].focus({preventScroll:true});
+      };
+    });
+    let start = 0;
+    phone.onpointerdown = e => { start = e.clientX; phone.setPointerCapture(e.pointerId); };
+    phone.onpointerup = e => {
+      const delta = e.clientX - start;
+      if (buttons.length && Math.abs(delta) > 32) show(Math.max(0, Math.min(buttons.length - 1, current + (delta < 0 ? 1 : -1))));
+    };
+    const update = () => {
+      if (!track.classList.contains('ready')) return;
+      const progress = Math.min(1,Math.max(0,-track.getBoundingClientRect().top / (track.offsetHeight-stage.offsetHeight)));
+      stage.style.setProperty('--p',String(progress));
+      stage.style.setProperty('--zoom',String(Math.sin(progress*Math.PI)));
+      const next = Math.round(progress * (buttons.length - 1));
+      if (next !== chapter) show(chapter = next);
+    };
+    const fit = () => {
+      track.classList.toggle('ready',buttons.length > 1 && motion.matches && stage.offsetHeight <= innerHeight);
+      update();
+    };
+    new ResizeObserver(fit).observe(stage);
+    motion.onchange = fit;
+    window.addEventListener('resize',fit);
+    window.addEventListener('scroll',update,{passive:true});
+    fit();
+  }
+</script>

@@ -9,7 +9,7 @@ interface Props {
 
 const { project, order } = Astro.props;
 const study = { headline: project.tagline ?? project.title, proof: project.tags ?? [] };
-const screenshots = project.screenshots ?? [];
+const screenshots = project.screenshots?.slice(0, 2) ?? [];
 const titleId = `case-study-${project.slug}`;
 ---
 {study && (
@@ -25,6 +25,7 @@ const titleId = `case-study-${project.slug}`;
         )}
       </div>
 
+      {!screenshots.length && <strong class="type-cover" aria-hidden="true">{project.title}</strong>}
       {screenshots.length > 0 && (
         <div class:list={['phone-stage', { 'phone-stage--single': screenshots.length === 1 }]} data-phone-reveal style="--reveal-order:calc(var(--case-order) + 2)">
           <div class="phone-shadow" aria-hidden="true"></div>
@@ -56,6 +57,7 @@ const titleId = `case-study-${project.slug}`;
   </article>
 )}
 <style>
+  .type-cover { font: 530 clamp(3rem,7vw,7rem)/1 Newsreader,serif; text-align:center; overflow-wrap:anywhere; }
   .case-study {
     --lift-ease: cubic-bezier(.2, .9, .3, 1.1);
     --card-padding: clamp(1.25rem, 4vw, 3.5rem);

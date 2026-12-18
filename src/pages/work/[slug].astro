@@ -2,19 +2,17 @@
 import type { GetStaticPaths } from 'astro';
 import content from 'virtual:portfolio-content';
 import { labels } from '../../data/site';
-import { featuredProjects } from '../../lib/projects';
+import { visibleProjects } from '../../lib/projects';
+import Walkthrough from '../../components/Walkthrough.astro';
 import PageMeta from '../../components/PageMeta.astro';
 import '../../styles/global.css';
 
-export const getStaticPaths = (() => featuredProjects(content.projects).map((project) => ({
+export const getStaticPaths = (() => visibleProjects(content.projects).map((project) => ({
   params: { slug: project.slug },
   props: { project },
 }))) satisfies GetStaticPaths;
 
 const { project } = Astro.props;
-type Study = { intro: string; sections: { heading: string; body: string }[]; decision: string };
-const studies = import.meta.glob<Study>('../../content/studies/*.json', { eager: true, import: 'default' });
-const study = studies[`../../content/studies/${project.slug}.json`];
 const path = `/work/${project.slug}`;
 const title = `${project.title} · ${labels.caseStudy} | ${content.profile.name}`;
 ---
@@ -24,6 +22,7 @@ const title = `${project.title} · ${labels.caseStudy} | ${content.profile.name}
     <PageMeta path={path} title={title} meta={content.profile.meta} description={project.description} />
   </head>
   <body>
+    {project.screenshots?.length ? <Walkthrough project={project} name={content.profile.name} /> : (
     <main class="shell" style={`--tint:${project.accentColor ?? 'var(--surface)'}`}>
       <a class="back" href="/#projects">← {labels.backToProjects}</a>
       <header>
@@ -32,20 +31,13 @@ const title = `${project.title} · ${labels.caseStudy} | ${content.profile.name}
         <p>{project.description}</p>
         {project.playStoreUrl && <a class="button button-primary" href={project.playStoreUrl}>View on Google Play ↗</a>}
       </header>
-      {study && <h2 class="intro">{study.intro}</h2>}
-      {project.screenshots?.map(({src, alt}, index) => (
-        <section>
-          <img src={src} alt={alt} width="800" height="1731" loading="lazy" decoding="async"/>
-          {study?.sections[index] && <div>
-            <small>0{index + 1} / {project.title}</small>
-            <h2>{study.sections[index].heading}</h2>
-            <p>{study.sections[index].body}</p>
-          </div>}
-        </section>
-      ))}
-      {study && <aside><h2>The offline trade-off</h2><p>{study.decision}</p></aside>}
+      {!!project.highlights?.length && <section><div><h2>Features</h2><ul>{project.highlights.map(line => <li>{line}</li>)}</ul></div></section>}
+      {!!project.tags?.length && <p>{project.tags.join(' · ')}</p>}
+      {project.repo && <a class="back" href={'https://github.com/' + project.repo}>View on GitHub ↗</a>}
+      <br/>
       <a class="back" href="/#projects">← {labels.backToProjects}</a>
     </main>
+    )}
   </body>
 </html>
 
@@ -57,13 +49,7 @@ const title = `${project.title} · ${labels.caseStudy} | ${content.profile.name}
   h1, h2 { font: 530 clamp(2.1rem, 4vw, 3.5rem)/1.08 Newsreader, serif; letter-spacing: -.04em; margin: 1rem 0; }
   h1 { font-size: clamp(4rem, 10vw, 8rem); }
   p { max-width: 60ch; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.7; }
-  .intro { margin: 1.5em auto; max-width: 28ch; text-align: center; text-wrap: balance; }
-  section { display: flex; align-items: center; justify-content: center; gap: 8%; padding: 3rem 0; border-top: 1px solid var(--line); }
-  section:nth-of-type(even) { flex-direction: row-reverse; }
-  section div { max-width: 27rem; }
-  img { height: auto; width: min(34%, 18rem); border-radius: 18px; }
-  @media (width < 768px) {
-    section, section:nth-of-type(even) { flex-direction: column-reverse; gap: 1rem; }
-    img { height: auto; width: min(90%, 18rem); }
-  }
+  h1 { overflow-wrap:anywhere; font-size:clamp(2.5rem,8vw,7rem); }
+  li { margin-block:1rem; line-height:1.5; }
+  section { margin:3rem 0; }
 </style>

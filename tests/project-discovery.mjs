@@ -13,7 +13,7 @@ const row = (name, fields = {}) => ({
 });
 
 test('pages, filters, deduplicates and respects local overrides', async () => {
-  const catalog = await projectCatalog(local, 'dev', async url =>
+  const catalog = await projectCatalog(local, 'dev', async url => url.pathname.endsWith('readme') ? new Response('', {status:404}) :
     url.searchParams.get('page') === '1'
       ? Response.json([row('featured'), row('KIT'), row('secret'), row('A_B'),
           row('none', {topics: []}), row('private', {private:true}), row('old', {archived:true})],
@@ -28,4 +28,24 @@ test('network errors, rate limits and empty results preserve local cards', async
     async () => new Response(null, {status:403}), async () => Response.json([])]) {
     assert.deepEqual(await projectCatalog(local, 'dev', request), local);
   }
+});
+
+test('featured topic alone generates a case study and preserves the old app', async () => {
+  const catalog = await projectCatalog(local, 'dev', async url =>
+    url.pathname.endsWith('readme')
+      ? new Response('# New app\nA diary that works offline without an account.\n## Features\n- Search entries\n![Home](assets/home.png)\n<img src="screen.webp"/>')
+      : Response.json([row('diary', {topics:['portfolio-featured'], description:null})]));
+  assert.equal(catalog[0].slug, 'diary');
+  assert.equal(catalog[0].featured,true);
+  assert.deepEqual(catalog[0].highlights,['Search entries']);
+  assert.equal(catalog[0].screenshots.length,2);
+  assert.equal(catalog[1],local[0]);
+});
+test('existing app can be promoted without losing local copy', async () => {
+  const catalog = await projectCatalog([{...local[1],description:'Local description'}], 'dev',
+    async url => url.pathname.endsWith('readme') ? new Response('') :
+      Response.json([row('kit',{topics:['portfolio-featured']})]));
+  assert.equal(catalog.length,1);
+  assert.equal(catalog[0].title,'Custom title');
+  assert.equal(catalog[0].featured,true);
 });
