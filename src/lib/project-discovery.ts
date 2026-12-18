@@ -53,22 +53,21 @@ export async function projectCatalog(local: Project[], owner: string, request = 
       const existing = local.find(p => p.repo?.toLowerCase() === repo.toLowerCase());
       const slug = existing?.slug ?? item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       if (!slug || existing?.hidden || (!existing && local.some(p => p.slug === slug))) return;
-      let study = readStudy('', repo);
+      let markdown = '';
       try {
-        const response = await request(new URL('https://api.github.com/repos/' + repo + '/readme'), {
-          headers: { Accept: 'application/vnd.github.raw+json',
-            ...(process.env.GITHUB_TOKEN ? { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN } : {}) },
-          redirect: 'error', signal: AbortSignal.timeout(8000),
-        });
-        if (response.ok) study = readStudy(await response.text(), repo);
+        const url = new URL('https://raw.githubusercontent.com/' + repo + '/HEAD/README.md');
+        const response = await request(url, { redirect: 'error', signal: AbortSignal.timeout(8000) });
+        if (response.ok) markdown = (await response.text()).trim();
+        else if (response.status !== 404) console.warn('README unavailable for ' + repo);
       } catch { console.warn('README unavailable for ' + repo); }
+      const study = readStudy(markdown, repo);
       const description = existing?.description || item.description?.trim() || study.summary;
       if (!description) {
         console.warn('Skipping ' + repo + ': add a GitHub description or README.');
         return;
       }
       const promote = item.topics.includes('portfolio-featured');
-      if (existing && !promote && !study.screenshots.length && !study.features.length) return;
+      if (existing && !promote && !markdown) return;
       const project: Project = {
         slug, title: item.name, description, repo, discovered: true,
         tags: item.topics.filter(t => !t.startsWith('portfolio')).slice(0,4),
@@ -76,6 +75,7 @@ export async function projectCatalog(local: Project[], owner: string, request = 
         playStoreUrl:undefined, downloads:undefined, pubDevUrl:undefined, liveUrl:undefined,
         ...existing,
         screenshots:existing?.screenshots?.length ? existing.screenshots : study.screenshots,
+        hasReadme: Boolean(markdown), studySummary: study.summary,
         highlights:study.features,
       };
       return {project, existing, promote};

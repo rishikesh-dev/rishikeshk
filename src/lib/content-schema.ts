@@ -136,7 +136,7 @@ function parse(source: string, file: string): unknown {
 
 export type Content = {
   profile: ReturnType<typeof profile>;
-  projects: Array<ReturnType<typeof projects>[number] & { highlights?: string[]; discovered?: boolean }>;
+  projects: Array<ReturnType<typeof projects>[number] & { hasReadme?: boolean; studySummary?: string; highlights?: string[]; discovered?: boolean }>;
   skills: ReturnType<typeof skills>;
 };
 

@@ -17,9 +17,10 @@ const titleId = `case-study-${project.slug}`;
     <div class="case-body">
       <div class="case-copy" data-reveal style="--reveal-order:calc(var(--case-order) + 1)">
         <p class="eyebrow mono">{project.title} · Featured app</p>
-        <h3 id={titleId}><a class="case-link" href={`/work/${project.slug}`}>{study.headline}</a></h3>
+        <h3 id={titleId}>{project.hasReadme ? <a class="case-link" href={`/work/${project.slug}`}>{study.headline}</a> : study.headline}</h3>
         {project.description && <p class="description">{project.description}</p>}
-        <a class="detail" href={`/work/${project.slug}`}>Case study →</a>
+        {project.hasReadme && <a class="detail" href={`/work/${project.slug}`}>Case study →</a>}
+        {!project.hasReadme && project.discovered && project.repo && <a class="detail" href={'https://github.com/' + project.repo}>GitHub ↗</a>}
         {project.playStoreUrl && (
           <a class="store-link" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">{labels.playStore}</a>
         )}

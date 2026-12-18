@@ -2,14 +2,14 @@
 import type { GetStaticPaths } from 'astro';
 import content from 'virtual:portfolio-content';
 import { labels } from '../../data/site';
-import { visibleProjects } from '../../lib/projects';
+import { caseStudies } from '../../lib/projects';
 import Walkthrough from '../../components/Walkthrough.astro';
 import PageMeta from '../../components/PageMeta.astro';
 import '../../styles/global.css';
 
-export const getStaticPaths = (() => visibleProjects(content.projects).map((project) => ({
+export const getStaticPaths = (() => caseStudies(content.projects).map((project) => ({
   params: { slug: project.slug },
-  props: { project },
+  props: { project: { ...project, description: project.studySummary || project.description } },
 }))) satisfies GetStaticPaths;
 
 const { project } = Astro.props;

@@ -4,7 +4,7 @@ export function readStudy(markdown: string, repo: string) {
   const plain = (line: string) => line.replace(/<[^>]*>/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/[*_`]/g, '').replace(/^>\s*/, '').trim();
   const lines = text.split(/\r?\n/);
-  const summary = lines.map(plain).find(line => /^[\p{L}]/u.test(line) && line.length >= 25 && !line.includes('://'))?.slice(0,240);
+  const summary = lines.map(plain).find(line => /^[\p{L}]/u.test(line) && line.length >= 1 && !line.includes('://'))?.slice(0,240);
   const features: string[] = [];
   let collecting = false;
   for (const line of lines) {

@@ -38,7 +38,7 @@ const { featured, projects, allRepos } = Astro.props.view;
               <ul class="tags">{project.tags.map(tag => <li>{tag}</li>)}</ul>
             )}
             <div class="card-actions">
-              <a class="action" href={project.href} aria-label={`Read ${project.title} case study`}>Case study →</a>
+              {project.href && <a class="action" href={project.href} aria-label={`Read ${project.title} case study`}>Case study →</a>}
               {project.github && <a class="action" aria-label={`View ${project.title} on GitHub`} href={project.github} target="_blank" rel="noopener noreferrer">{labels.github} <span aria-hidden="true">↗</span></a>}
               {project.pubDevUrl && <a class="action" href={project.pubDevUrl} target="_blank" rel="noopener noreferrer">pub.dev</a>}
               {project.playStoreUrl && <a class="action" href={project.playStoreUrl} target="_blank" rel="noopener noreferrer">{labels.playStore}</a>}

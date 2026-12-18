@@ -10,6 +10,10 @@ export function visibleProjects(projects: Content['projects']) {
   });
 }
 
+export function caseStudies(projects: Content['projects']) {
+  return visibleProjects(projects).filter(project => project.hasReadme);
+}
+
 export function featuredProjects(projects: Content['projects']) {
   const candidate = visibleProjects(projects).find(({ featured }) => featured);
   return candidate && (candidate.discovered || candidate.screenshots?.length) ? [candidate] : [];
@@ -39,7 +43,7 @@ export async function projectsView(content: Content) {
       dart: repo?.language?.toLowerCase() === 'dart',
       language: repo?.language,
       github,
-      href: '/work/' + project.slug,
+      href: project.hasReadme ? '/work/' + project.slug : undefined,
       stars: repo?.stargazers_count ?? 0,
       updated: updatedLabel(repo?.pushed_at, now),
     };

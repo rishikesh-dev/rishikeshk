@@ -13,7 +13,7 @@ const row = (name, fields = {}) => ({
 });
 
 test('pages, filters, deduplicates and respects local overrides', async () => {
-  const catalog = await projectCatalog(local, 'dev', async url => url.pathname.endsWith('readme') ? new Response('', {status:404}) :
+  const catalog = await projectCatalog(local, 'dev', async url => url.pathname.endsWith('/README.md') ? new Response('', {status:404}) :
     url.searchParams.get('page') === '1'
       ? Response.json([row('featured'), row('KIT'), row('secret'), row('A_B'),
           row('none', {topics: []}), row('private', {private:true}), row('old', {archived:true})],
@@ -32,7 +32,7 @@ test('network errors, rate limits and empty results preserve local cards', async
 
 test('featured topic alone generates a case study and preserves the old app', async () => {
   const catalog = await projectCatalog(local, 'dev', async url =>
-    url.pathname.endsWith('readme')
+    url.pathname.endsWith('/README.md')
       ? new Response('# New app\nA diary that works offline without an account.\n## Features\n- Search entries\n![Home](assets/home.png)\n<img src="screen.webp"/>')
       : Response.json([row('diary', {topics:['portfolio-featured'], description:null})]));
   assert.equal(catalog[0].slug, 'diary');
@@ -43,9 +43,21 @@ test('featured topic alone generates a case study and preserves the old app', as
 });
 test('existing app can be promoted without losing local copy', async () => {
   const catalog = await projectCatalog([{...local[1],description:'Local description'}], 'dev',
-    async url => url.pathname.endsWith('readme') ? new Response('') :
+    async url => url.pathname.endsWith('/README.md') ? new Response('') :
       Response.json([row('kit',{topics:['portfolio-featured']})]));
   assert.equal(catalog.length,1);
   assert.equal(catalog[0].title,'Custom title');
   assert.equal(catalog[0].featured,true);
+});
+
+test('only nonempty README.md enables a case study, including featured cards', async () => {
+  for (const [status, body, expected] of [[404,'Not Found',false],[200,'  ',false],[200,'# Kit\nA useful app.',true]]) {
+    const [app] = await projectCatalog([], 'dev', async url => url.hostname === 'api.github.com'
+      ? Response.json([row('kit',{topics:['portfolio-featured']})])
+      : new Response(body,{status}));
+    assert.equal(app.featured,true);
+    assert.equal(app.hasReadme,expected);
+    assert.equal(app.description,'Example');
+    if (expected) assert.equal(app.studySummary,'A useful app.');
+  }
 });
